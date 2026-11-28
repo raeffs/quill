@@ -26,7 +26,7 @@ public static class ViewAction
             threads = ReviewThreadRenderer.Render(rawThreads);
         }
 
-        return PullRequestViewResultBuilder.Build(pullRequest, currentUser.Id, pullRequest.Description, linkedWorkItems, threads);
+        return PullRequestViewResultBuilder.Build(pullRequest, currentUser.Id, linkedWorkItems, threads);
     }
 
     private static async Task<IReadOnlyList<PullRequestLinkedWorkItemResult>> BuildLinkedWorkItemsAsync(

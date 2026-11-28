@@ -110,7 +110,7 @@ public class AzureDevOpsPullRequestClientWorkItemRefsTests
             "createdBy": { "id": "u1", "displayName": "Jane Doe" },
             "repository": { "id": "r1", "name": "importer" },
             "reviewers": [],
-            "description": "<p>Body</p>"
+            "description": "Adds a `List<int>` cache."
         }
         """;
         using var handler = new FakeHttpHandler(responseJson, HttpStatusCode.OK);
@@ -121,7 +121,7 @@ public class AzureDevOpsPullRequestClientWorkItemRefsTests
         var pr = await client.GetByIdAsync(4711, TestContext.Current.CancellationToken);
 
         // Assert
-        pr.Description.ShouldBe("<p>Body</p>");
+        pr.Description.ShouldBe("Adds a `List<int>` cache.");
     }
 
     [Fact]

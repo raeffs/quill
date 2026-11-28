@@ -10,13 +10,12 @@ public class PullRequestViewResultBuilderTests
     public void Build_BaseShape_CopiesAllScalarsAndDescription()
     {
         // Arrange
-        var pr = MakePullRequest([], description: "<p>hi</p>");
+        var pr = MakePullRequest([], description: "Maps `List<int>` rows.");
 
         // Act
         var result = PullRequestViewResultBuilder.Build(
             pr,
             currentUserId: "me",
-            description: "hi",
             workItems: Array.Empty<PullRequestLinkedWorkItemResult>(),
             threads: null);
 
@@ -32,7 +31,7 @@ public class PullRequestViewResultBuilderTests
         result.TargetBranch.ShouldBe("main");
         result.CreatedDate.ShouldBe("2026-05-12T08:00:00Z");
         result.ClosedDate.ShouldBeNull();
-        result.Description.ShouldBe("hi");
+        result.Description.ShouldBe("Maps `List<int>` rows.");
         result.WorkItems.ShouldBeEmpty();
         result.Threads.ShouldBeNull();
     }
@@ -47,7 +46,6 @@ public class PullRequestViewResultBuilderTests
         var result = PullRequestViewResultBuilder.Build(
             pr,
             currentUserId: string.Empty,
-            description: string.Empty,
             workItems: null,
             threads: null);
 
@@ -72,7 +70,6 @@ public class PullRequestViewResultBuilderTests
         var result = PullRequestViewResultBuilder.Build(
             pr,
             currentUserId: "me",
-            description: string.Empty,
             workItems: Array.Empty<PullRequestLinkedWorkItemResult>(),
             threads: null);
 
@@ -97,7 +94,6 @@ public class PullRequestViewResultBuilderTests
         var result = PullRequestViewResultBuilder.Build(
             pr,
             currentUserId: "me",
-            description: string.Empty,
             workItems: Array.Empty<PullRequestLinkedWorkItemResult>(),
             threads: null);
 
@@ -127,7 +123,6 @@ public class PullRequestViewResultBuilderTests
         var result = PullRequestViewResultBuilder.Build(
             pr,
             currentUserId: "me",
-            description: string.Empty,
             workItems: Array.Empty<PullRequestLinkedWorkItemResult>(),
             threads: null);
 
@@ -150,7 +145,6 @@ public class PullRequestViewResultBuilderTests
         var result = PullRequestViewResultBuilder.Build(
             pr,
             currentUserId: "me",
-            description: string.Empty,
             workItems: Array.Empty<PullRequestLinkedWorkItemResult>(),
             threads: null);
 
@@ -174,7 +168,6 @@ public class PullRequestViewResultBuilderTests
         var result = PullRequestViewResultBuilder.Build(
             pr,
             currentUserId: "me",
-            description: string.Empty,
             workItems: Array.Empty<PullRequestLinkedWorkItemResult>(),
             threads: null);
 
@@ -193,7 +186,6 @@ public class PullRequestViewResultBuilderTests
         var result = PullRequestViewResultBuilder.Build(
             pr,
             currentUserId: "me",
-            description: string.Empty,
             workItems: Array.Empty<PullRequestLinkedWorkItemResult>(),
             threads: null);
 
@@ -221,7 +213,6 @@ public class PullRequestViewResultBuilderTests
         var result = PullRequestViewResultBuilder.Build(
             pr,
             currentUserId: "me",
-            description: string.Empty,
             workItems: Array.Empty<PullRequestLinkedWorkItemResult>(),
             threads: threads);
 

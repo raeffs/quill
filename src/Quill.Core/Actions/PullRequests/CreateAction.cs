@@ -16,7 +16,6 @@ public static class CreateAction
         return PullRequestViewResultBuilder.Build(
             created,
             currentUserId: string.Empty,
-            description: created.Description,
             workItems: null,
             threads: null);
     }
