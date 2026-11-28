@@ -24,4 +24,6 @@ leave the sequences in the CLI and accept the gap.
 The price is that Core names files after CLI commands, and every command pays
 one more file and one more test. An action takes only what it uses, so the
 widest command has the widest signature. Disk stays a CLI concern: an action
-takes and returns content as strings, never a path.
+takes and returns content as strings, never a path. When a command must write a
+file between two requests, the action takes a function that saves the content,
+as `backlog create` does.
