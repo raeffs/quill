@@ -21,14 +21,14 @@ The install needs the .NET 11 SDK. On `linux-x64` and `win-x64` quill then runs 
 | every `quill backlog` and `quill wi` command | Work Items: Read & Write |
 | `pr list`, `pr view`, `pr threads`, `pr revisions` | Code: Read |
 | `pr create` | Code: Read & Write |
-| `pr reply` | Code: Read, plus Pull Request Threads: Read & Write |
+| `pr reply`, `pr resolve` | Code: Read, plus Pull Request Threads: Read & Write |
 | `pipeline list`, `pipeline runs`, `pipeline view`, `pipeline log`, `pipeline wait` | Build: Read |
 | `pipeline trigger`, `pipeline cancel`, `pipeline retry` | Build: Read & execute |
 | `pipeline tests` | Test Management: Read |
 | `pr checks` | Code: Read |
 | `--reviewer`, `--author` or `--assignee` with a value other than `@me` | Identity: Read |
 
-`pr view` also reads the linked work items, so it needs Work Items: Read. `pr create` links work items through the pull request and needs no work item scope, whether or not you pass `--work-item`. Code: Read & Write also covers `pr reply`.
+`pr view` also reads the linked work items, so it needs Work Items: Read. `pr create` links work items through the pull request and needs no work item scope, whether or not you pass `--work-item`. Code: Read & Write also covers `pr reply` and `pr resolve`.
 
 Without Identity: Read, a command that resolves a person exits 5, and the message names Identity: Read.
 

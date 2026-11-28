@@ -46,6 +46,7 @@ Pick the group first. Use `backlog` when you maintain the backlog as files: pull
 | `pr checks` | You want to know whether a pull request can merge, and if not, why. Prints a `verdict` and the checks that gate the merge, build validation included. |
 | `pr create` | You finished a branch and want a pull request open on it. Opens a draft. |
 | `pr reply` | You fixed or answered what a review thread asks and want to say so on the thread. |
+| `pr resolve` | You want to set the status of a review thread: to resolve it or to reopen it. |
 
 ### pipeline
 
@@ -156,6 +157,14 @@ These are the things the help output and a successful run do not tell you.
 - Quill sends the text of a reply as it is, and the server reads it as Markdown. Write `#123` to link work item 123. The `[text](#123)` form of the backlog files does not link here.
 - `pr reply` does not resolve the thread. The thread keeps its status.
 - Take the thread ID and the pull request ID of `pr reply` from the same `pr threads` call, and use no other thread ID. The server does not check that the thread belongs to the pull request: it posts the reply to the thread, whatever pull request the command names. The server also accepts a reply on a system thread. `pr threads` hides those threads and the web UI does not show the reply, so nobody reads it.
+- `pr resolve <pr-id> <thread-id> --status <status>` sets the status of one review thread and prints `id`, `status` and `lastUpdatedDate`, as a `pr threads` row names them. `status` is the status that the server stored.
+- `--status` of `pr resolve` takes the spelling that `pr threads` prints: `active`, `fixed`, `wontFix`, `closed`, `byDesign` or `pending`. Any other value, and a missing `--status`, exits 3.
+- `pr resolve --status active` reopens a thread.
+- `pr resolve` posts no text. Call `pr reply` when you have something to say.
+- A status change leaves no comment and no system thread on the pull request, and you can set the status back. `pr resolve` has no confirmation flag and no allow-list. The PAT scope is the only boundary.
+- Take the thread ID and the pull request ID of `pr resolve` from the same `pr threads` call, and use no other thread ID. The server does not check that the thread belongs to the pull request, and it accepts a status on a system thread, which `pr threads` hides.
+- An unknown thread ID exits 1 from `pr resolve`.
+- The server accepts a status on a completed or an abandoned pull request, and it accepts a status that the thread already has.
 - An unknown thread ID exits 1 with the server's message. The server accepts a reply on a completed pull request.
 
 ## Exit codes
@@ -169,7 +178,7 @@ These are the things the help output and a successful run do not tell you.
 | 4 | Defect: quill hit a case it does not handle. | Stop. Suggest that the user reports a bug, with the text from stderr. |
 | 5 | Denied: the server refused the PAT. | Stop. Tell the user to check the PAT and its scopes. |
 
-- Exit 2 does not prove that a write failed. The server can do the write and still send no usable answer. These commands write: `wi create`, `backlog push`, `backlog create`, `pr create`, `pr reply`, `pipeline trigger`, `pipeline cancel` and `pipeline retry`. After exit 2 from one of them, check the server before you run it again: `wi list --title` for a new work item, `wi view` for a push, `pr list --source-branch <branch>` for a new pull request, `pr threads <pr-id>` for a new reply, `pipeline runs` for a new run, and `pipeline view <runId>` for a cancel or a retry. Run the command again only when the write did not happen.
+- Exit 2 does not prove that a write failed. The server can do the write and still send no usable answer. These commands write: `wi create`, `backlog push`, `backlog create`, `pr create`, `pr reply`, `pr resolve`, `pipeline trigger`, `pipeline cancel` and `pipeline retry`. After exit 2 from one of them, check the server before you run it again: `wi list --title` for a new work item, `wi view` for a push, `pr list --source-branch <branch>` for a new pull request, `pr threads <pr-id>` for a new reply or a thread status, `pipeline runs` for a new run, and `pipeline view <runId>` for a cancel or a retry. Run the command again only when the write did not happen.
 - When the message of an exit 2 ends with `Retry after N seconds.`, or `Retry after 1 second.`, the server asked for that pause. Wait that long before you run the command again.
 - Exit 2 also covers causes that no second try fixes: a refused connection, a wrong host name, a TLS failure, or a server fault that stays.
 - Exit 130 and exit 143 are not failure modes. A signal stopped quill: 130 after an interrupt such as Ctrl+C, 143 after a termination by the harness. Quill prints no error row. After a command that writes, the write may have happened: check as after exit 2.

@@ -5,6 +5,7 @@
 ### Added
 
 - `quill pr reply`: Adds a reply to a review thread.
+- `quill pr resolve`: Sets the status of a review thread.
 
 ## [3.0.0]
 
