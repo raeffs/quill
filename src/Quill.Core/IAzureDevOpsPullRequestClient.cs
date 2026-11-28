@@ -40,4 +40,11 @@ public interface IAzureDevOpsPullRequestClient
         int threadId,
         string content,
         CancellationToken cancellationToken = default);
+
+    Task<PullRequestThreadStatusChange> SetThreadStatusAsync(
+        int prId,
+        string repo,
+        int threadId,
+        string status,
+        CancellationToken cancellationToken = default);
 }

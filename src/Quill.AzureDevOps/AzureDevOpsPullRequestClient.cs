@@ -317,6 +317,35 @@ public class AzureDevOpsPullRequestClient(AzureDevOpsServer server) : IAzureDevO
         return ToComment(dto, dto.Content ?? content);
     }
 
+    public async Task<PullRequestThreadStatusChange> SetThreadStatusAsync(
+        int prId,
+        string repo,
+        int threadId,
+        string status,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(prId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(repo);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(threadId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(status);
+
+        var thread = threadId.ToString(CultureInfo.InvariantCulture);
+        var request = ServerRequest.Patch(
+            ServerScope.Project,
+            $"{PullRequestRoot(prId, repo)}/threads/{thread}",
+            new UpdateThreadStatusBody { Status = status },
+            AzureDevOpsJsonContext.Default.UpdateThreadStatusBody);
+
+        // The server answers an unknown thread with 200 and `null`.
+        var dto = await server.ReadOrNothingAsync(request, AzureDevOpsJsonContext.Default.PullRequestThreadResponse, cancellationToken)
+            ?? throw new RejectedException($"The server found no review thread with ID {thread}.");
+
+        return new PullRequestThreadStatusChange(
+            dto.Id,
+            dto.Status ?? string.Empty,
+            dto.LastUpdatedDate ?? dto.PublishedDate);
+    }
+
     // The server reports an unknown thread as a 500.
     private static bool IsUnknownThread(ServerError error) =>
         error.Status == 500
