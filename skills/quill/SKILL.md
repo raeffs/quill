@@ -65,7 +65,7 @@ Pick the group first. Use `backlog` when you maintain the backlog as files: pull
 These are the things the help output and a successful run do not tell you.
 
 - `backlog push` succeeds only when the work item's state is in `allowedStates` and the item is assigned to the authenticated user.
-- `backlog push` reads the work item first. When it removes a predecessor, it sends the revision it read with the update. If someone changes the work item between the read and the update, the server answers 412 and quill exits 1 with the server's message, such as `VS403351: Test Operation for path /rev failed. (412)`. For this exit 1, run the same push again without changes.
+- `backlog push` reads the work item first. When it removes a predecessor, it sends the revision it read with the update. If someone changes the work item between the read and the update, the server answers 412 and quill exits 1 with the server's message, such as `VS403351: Test Operation for path /rev failed. (412)`. For this exit 1, run the same push again. Do not change the file first.
 - `backlog create` needs frontmatter with `id: 0`, a `title`, a `type` of `Feature`, `Product Backlog Item`, `Bug` or `Task`, and a `parentId`. The parent must exist and be assigned to the authenticated user, and its type must fit the hierarchy: a Feature needs an Epic parent, a Product Backlog Item or Bug needs a Feature parent, and a Task needs a Product Backlog Item or Bug parent. The parent's state does not matter. On success quill rewrites the file with the server-assigned ID.
 - `wi create` checks only the parent's type against the same hierarchy. The parent may be assigned to anyone and be in any state.
 - `wi create` leaves the new item unassigned unless you pass `--assignee`. `backlog create` assigns it to the authenticated user unless you pass `--assignee`.
@@ -78,7 +78,7 @@ These are the things the help output and a successful run do not tell you.
 - `wi create` takes a repeatable `--tag`, one value per flag. A tag must not contain `;` or `,` or be empty, and a bad value exits 3 before any request.
 - `wi create` takes a repeatable `--predecessor`, one ID per flag. A value that is not a positive integer, or a repeated ID, exits 3 before any request. The server rejects missing targets and cycles, which exits 1 and creates nothing.
 - `backlog create` and `wi create` give the new item its parent's area and iteration.
-- When `wi create` or `backlog create` fails with a message that starts `Created work item N, but`, the work item exists, whatever the exit code. Do not create it again. Run `wi view N` to read it. After `backlog create`, run `backlog pull N <file>` to write its ID into the file.
+- When `wi create` or `backlog create` fails with a message that starts `Created work item N, but`, the work item exists, whatever the exit code. Do not create it again. Run `wi view N` to read it. After `backlog create`, the file does not hold the ID yet. When the message says `writing the file failed` and gives a reason, fix that cause first: `backlog pull N <file>` fails the same way until you do. Then run `backlog pull N <file>` to write the ID into the file.
 - A bare `wi list` exits with code 3. Pass at least one of `--title`, `--assignee`, `--state` or `--type`. There is no implicit `@me`.
 - `wi list` has no `--skip`, unlike `pr list`. When you get exactly `--limit` rows, widen `--limit` or narrow the filter.
 - `pipeline list` and `pipeline runs` have no `--skip`, unlike `pr list`. When you get exactly `--limit` rows, widen `--limit` or narrow the filter.
@@ -155,7 +155,7 @@ These are the things the help output and a successful run do not tell you.
 |------|---------|---------|
 | 0 | Success | |
 | 1 | Rejected: the server or a quill rule refused the request because of what the server holds. This includes an ID that does not exist. | Change what you ask for. |
-| 2 | Unavailable: no usable answer from the server. | Run the same command again. If the same failure comes back, stop and tell the user. After a command that writes, check first, as the bullet below the table says. |
+| 2 | Unavailable: no usable answer from the server. | After a command that writes, check first whether the write happened, as the bullet below the table says. Otherwise run the same command again. If the same failure comes back, stop and tell the user. |
 | 3 | Usage: the command line, the config or a file is wrong. | Fix what you wrote. |
 | 4 | Defect: quill hit a case it does not handle. | Stop. Suggest that the user reports a bug, with the text from stderr. |
 | 5 | Denied: the server refused the PAT. | Stop. Tell the user to check the PAT and its scopes. |
