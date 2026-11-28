@@ -48,6 +48,7 @@ Pick the group first. Use `backlog` when you maintain the backlog as files: pull
 | `pr edit` | The title or the description of a pull request is wrong and you want to correct it. |
 | `pr reply` | You fixed or answered what a review thread asks and want to say so on the thread. |
 | `pr resolve` | You want to set the status of a review thread: to resolve it or to reopen it. |
+| `pr vote` | You want to cast or reset your vote on a pull request. |
 
 ### pipeline
 
@@ -175,6 +176,15 @@ These are the things the help output and a successful run do not tell you.
 - Take the thread ID and the pull request ID of `pr resolve` from the same `pr threads` call, and use no other thread ID. The server does not check that the thread belongs to the pull request, and it accepts a status on a system thread, which `pr threads` hides.
 - An unknown thread ID exits 1 from `pr resolve`.
 - The server accepts a status on a completed or an abandoned pull request, and it accepts a status that the thread already has.
+- `pr vote <pr-id> --vote <vote>` sets the vote of the authenticated user on one pull request and prints `id`, `myVote` and `myIsRequired`. `myVote` is the vote that the server stored.
+- `--vote` takes the spelling that `myVote` prints: `approved`, `approvedWithSuggestions`, `waitingForAuthor`, `rejected` or `noVote`. Any other value, and a missing `--vote`, exits 3. `--vote noVote` resets the vote.
+- The vote stands under the name of the person who owns the PAT. Each vote that changes the stored vote adds a system thread to the pull request, and every reader sees it. An approval can satisfy a branch policy, and it can complete a pull request that has auto-complete set.
+- `pr vote` sets only the vote of the authenticated user. It adds that person as an optional reviewer when the pull request does not list them. The vote also shows on each group reviewer that the person belongs to.
+- An approving vote counts for the pull request as it stands now. Run `pr vote --vote approved` again after a push to approve the new revision. Each such run adds a system thread, also when the vote already reads `approved`.
+- A required reviewer stays required after `pr vote`. A vote other than `noVote` clears the attention flag of the reviewer.
+- The server refuses a vote on a draft with `code: 1`, except `noVote`. It refuses each vote on an abandoned or a completed pull request with `code: 1`. It accepts a vote on a pull request that the authenticated user wrote.
+- `pr vote` checks its own write. When the server answers and stores another vote, the command exits 1 and names the vote that the server left.
+- `pr vote` has no confirmation flag and no allow-list. The PAT scope is the only boundary.
 
 ## Exit codes
 
@@ -187,7 +197,7 @@ These are the things the help output and a successful run do not tell you.
 | 4 | Defect: quill hit a case it does not handle. | Stop. Suggest that the user reports a bug, with the text from stderr. |
 | 5 | Denied: the server refused the PAT. | Stop. Tell the user to check the PAT and its scopes. |
 
-- Exit 2 does not prove that a write failed. The server can do the write and still send no usable answer. These commands write: `wi create`, `backlog push`, `backlog create`, `pr create`, `pr edit`, `pr reply`, `pr resolve`, `pipeline trigger`, `pipeline cancel` and `pipeline retry`. After exit 2 from one of them, check the server before you run it again: `wi list --title` for a new work item, `wi view` for a push, `pr list --source-branch <branch>` for a new pull request, `pr view <pr-id>` for an edit, `pr threads <pr-id>` for a new reply or a thread status, `pipeline runs` for a new run, and `pipeline view <runId>` for a cancel or a retry. Run the command again only when the write did not happen. A second run of the same `pr edit` does no harm.
+- Exit 2 does not prove that a write failed. The server can do the write and still send no usable answer. These commands write: `wi create`, `backlog push`, `backlog create`, `pr create`, `pr edit`, `pr reply`, `pr resolve`, `pr vote`, `pipeline trigger`, `pipeline cancel` and `pipeline retry`. After exit 2 from one of them, check the server before you run it again: `wi list --title` for a new work item, `wi view` for a push, `pr list --source-branch <branch>` for a new pull request, `pr view <pr-id>` for an edit, `pr threads <pr-id>` for a new reply or a thread status, `pr view <pr-id>` and its `myVote` for a vote, `pipeline runs` for a new run, and `pipeline view <runId>` for a cancel or a retry. Run the command again only when the write did not happen. A second run of the same `pr edit` or the same `pr vote` does no harm.
 - When the message of an exit 2 ends with `Retry after N seconds.`, or `Retry after 1 second.`, the server asked for that pause. Wait that long before you run the command again.
 - Exit 2 also covers causes that no second try fixes: a refused connection, a wrong host name, a TLS failure, or a server fault that stays.
 - Exit 130 and exit 143 are not failure modes. A signal stopped quill: 130 after an interrupt such as Ctrl+C, 143 after a termination by the harness. Quill prints no error row. After a command that writes, the write may have happened: check as after exit 2.
