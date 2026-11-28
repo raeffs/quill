@@ -55,6 +55,15 @@ internal static class Validators
             }
         });
 
+    public static void KnownVote(Option option, string name) =>
+        option.Validators.Add(result =>
+        {
+            if (result.Tokens.Any(token => !PullRequestVotes.IsKnown(token.Value)))
+            {
+                result.AddError($"{name} must be one of: {string.Join(", ", PullRequestVotes.All)}.");
+            }
+        });
+
     private static void RejectBelow(SymbolResult result, int minimum, string message)
     {
         if (result.Tokens.Count > 0

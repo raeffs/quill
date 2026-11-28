@@ -17,6 +17,7 @@ internal static class PrCommand
             RevisionsCommand.Create(serviceProvider),
             ThreadsCommand.Create(serviceProvider),
             ViewCommand.Create(serviceProvider),
+            VoteCommand.Create(serviceProvider),
         };
 
         return command;

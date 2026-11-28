@@ -18,6 +18,7 @@ namespace Quill.Cli;
 [JsonSerializable(typeof(PullRequestEditResult))]
 [JsonSerializable(typeof(PullRequestCommentResult))]
 [JsonSerializable(typeof(PullRequestThreadStatusResult))]
+[JsonSerializable(typeof(PullRequestVoteResult))]
 [JsonSerializable(typeof(PullRequestChecksResult))]
 [JsonSerializable(typeof(IReadOnlyList<PipelineResult>), TypeInfoPropertyName = "ListPipelineResult")]
 [JsonSerializable(typeof(PipelineRunResult))]
