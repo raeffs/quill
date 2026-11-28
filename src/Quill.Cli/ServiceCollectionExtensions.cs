@@ -15,7 +15,7 @@ internal static class ServiceCollectionExtensions
     {
         services.AddLogging(builder =>
         {
-            builder.AddConsole();
+            builder.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Trace);
             builder.SetMinimumLevel(LogLevel.Warning);
         });
 

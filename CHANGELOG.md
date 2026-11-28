@@ -38,6 +38,7 @@
 - Every command: An answer that quill cannot read now fails with exit code 4 and the text `Cannot read the answer to <METHOD> <path>`. After a work item is created or a run is queued, the message starts with what quill wrote.
 - `.quill.json`: A `serverUrl` with a space or braces in its path loads again. It exited 3 since the failure modes change.
 - `.quill.json`: A file that quill cannot parse now fails with `Failed to parse <path>:` and the line, the column and the JSON path. The message used to name neither config file and could hold a .NET type name.
+- Every command: Log output, such as the warning for a linked work item that quill cannot look up, now goes to stderr. It used to go to stdout, where it could land before, after or inside the JSON row.
 
 ## [2.2.0]
 

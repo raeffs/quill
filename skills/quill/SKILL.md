@@ -165,4 +165,4 @@ These are the things the help output and a successful run do not tell you.
 - Exit 2 also covers causes that no second try fixes: a refused connection, a wrong host name, a TLS failure, or a server fault that stays.
 - Exit 130 and exit 143 are not failure modes. A signal stopped quill: 130 after an interrupt such as Ctrl+C, 143 after a termination by the harness. Quill prints no error row. After a command that writes, the write may have happened: check as after exit 2.
 
-When the command line itself is wrong, such as a missing argument or an ID below 1, quill reports a usage error on stderr: text with exit 3 and no JSON row. Every other failure prints `{"error": ..., "code": ...}` to stdout.
+When the command line itself is wrong, such as a missing argument or an ID below 1, quill reports a usage error on stderr: text with exit 3 and no JSON row. Every other failure prints `{"error": ..., "code": ...}` to stdout. Quill can also print a warning on stderr while a command succeeds, for example when it cannot look up a linked work item. Stdout then still holds only the JSON row.
