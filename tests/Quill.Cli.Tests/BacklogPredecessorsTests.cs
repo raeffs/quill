@@ -223,6 +223,20 @@ public sealed class BacklogPredecessorsTests : IDisposable
         output.RootElement.GetProperty("code").GetInt32().ShouldBe(3);
     }
 
+    [Fact]
+    public async Task Create_LinkFails_LeavesTheIdInTheFile()
+    {
+        using var server = new ScriptedServer("[]") { RejectPatchesFrom = 2 };
+        await WriteFileAsync(0, string.Empty, "[x](#2)");
+
+        (await RunAsync(server, "create", _path)).ShouldBe(1);
+
+        using var output = JsonDocument.Parse(_output.ToString());
+        output.RootElement.GetProperty("error").GetString()
+            .ShouldStartWith("Created work item 1000, but linking it failed: ");
+        FrontmatterParser.Parse(await ReadFileAsync()).Id.ShouldBe(1000);
+    }
+
     private async Task WriteFileAsync(int id, string line, string body = "Body") =>
         await File.WriteAllTextAsync(_path, $"---\nid: {id}\ntype: Task\ntitle: T\nparentId: 42\n{line}\n---\n\n{body}\n", TestContext.Current.CancellationToken);
 
@@ -259,6 +273,8 @@ public sealed class BacklogPredecessorsTests : IDisposable
 
         public bool RejectPatches { get; init; }
 
+        public int RejectPatchesFrom { get; init; } = int.MaxValue;
+
         public Action OnPatch { get; init; } = () => { };
 
         protected override async Task<HttpResponseMessage> SendAsync(
@@ -270,7 +286,7 @@ public sealed class BacklogPredecessorsTests : IDisposable
             {
                 Patches.Add(await request.Content!.ReadAsStringAsync(cancellationToken));
                 OnPatch();
-                return RejectPatches
+                return RejectPatches || Patches.Count >= RejectPatchesFrom
                     ? Json("""{"message": "TF401232: cycle"}""", HttpStatusCode.BadRequest)
                     : Json("""{"id": 1000, "fields": {}}""");
             }

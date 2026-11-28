@@ -40,19 +40,13 @@ internal static class CreateCommand
             {
                 var content = await UserFile.ReadAllTextAsync(filePath, ct);
 
-                var outcome = await CreateAction.RunAsync(
+                return await CreateAction.RunAsync(
                     serviceProvider.GetRequiredService<IAzureDevOpsClient>(),
                     serviceProvider.GetRequiredService<IdentityResolver>(),
                     serviceProvider.GetRequiredService<RichText>(),
                     content,
-                    assignee);
-
-                await LaterStep.RunAsync(
-                    $"Created work item {outcome.Row.Id}",
-                    "writing the file",
-                    () => UserFile.WriteAllTextAsync(filePath, outcome.FileContent, CancellationToken.None));
-
-                return outcome.Row;
+                    assignee,
+                    newContent => UserFile.WriteAllTextAsync(filePath, newContent, CancellationToken.None));
             },
             CommandHelpers.Context.CreateResult,
             cancellationToken);

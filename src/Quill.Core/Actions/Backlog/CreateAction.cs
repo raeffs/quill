@@ -6,13 +6,16 @@ namespace Quill.Core.Actions.Backlog;
 
 public static class CreateAction
 {
-    public static async Task<BacklogCreateOutcome> RunAsync(
+    public static async Task<CreateResult> RunAsync(
         IAzureDevOpsClient client,
         IdentityResolver people,
         RichText richText,
         string fileContent,
-        string? assignee)
+        string? assignee,
+        Func<string, Task> saveFile)
     {
+        ArgumentNullException.ThrowIfNull(saveFile);
+
         var parsed = FrontmatterParser.Parse(fileContent);
 
         if (parsed.Id != 0)
@@ -64,14 +67,6 @@ public static class CreateAction
             Tags: parsed.Tags,
             Predecessors: parsed.Predecessors));
 
-        await LaterStep.RunAsync($"Created work item {newId}", "linking it", async () =>
-        {
-            foreach (var targetId in linkIds)
-            {
-                await client.AddRelationAsync(newId, targetId);
-            }
-        });
-
         var updatedContent = FrontmatterParser.Write(
             id: newId,
             type: type,
@@ -82,6 +77,16 @@ public static class CreateAction
             tags: parsed.Tags ?? [],
             predecessors: parsed.Predecessors ?? []);
 
-        return new BacklogCreateOutcome(new CreateResult { Id = newId, Title = parsed.Title }, updatedContent);
+        await LaterStep.RunAsync($"Created work item {newId}", "writing the file", () => saveFile(updatedContent));
+
+        await LaterStep.RunAsync($"Created work item {newId}", "linking it", async () =>
+        {
+            foreach (var targetId in linkIds)
+            {
+                await client.AddRelationAsync(newId, targetId);
+            }
+        });
+
+        return new CreateResult { Id = newId, Title = parsed.Title };
     }
 }
