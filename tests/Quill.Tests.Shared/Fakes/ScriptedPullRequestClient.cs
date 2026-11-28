@@ -24,6 +24,8 @@ public sealed class ScriptedPullRequestClient : IAzureDevOpsPullRequestClient
 
     public Func<PullRequestCreateRequest, PullRequest> Create { get; set; } = Unscripted<PullRequestCreateRequest, PullRequest>();
 
+    public Func<int, string, int, string, PullRequestComment> Reply { get; set; } = Unscripted<int, string, int, string, PullRequestComment>();
+
     public Task<IReadOnlyList<PullRequest>> ListAsync(PullRequestListQuery query, CancellationToken cancellationToken = default)
         => Record("List", () => List(query));
 
@@ -45,11 +47,16 @@ public sealed class ScriptedPullRequestClient : IAzureDevOpsPullRequestClient
     public Task<PullRequest> CreateAsync(PullRequestCreateRequest request, CancellationToken cancellationToken = default)
         => Record("Create", () => Create(request));
 
+    public Task<PullRequestComment> ReplyAsync(int prId, string repo, int threadId, string content, CancellationToken cancellationToken = default)
+        => Record($"Reply({Format(prId)},{repo},{Format(threadId)})", () => Reply(prId, repo, threadId, content));
+
     private static string Format(int value) => value.ToString(CultureInfo.InvariantCulture);
 
     private static Func<T, TResult> Unscripted<T, TResult>() => _ => throw new NotSupportedException();
 
     private static Func<T1, T2, TResult> Unscripted<T1, T2, TResult>() => (_, _) => throw new NotSupportedException();
+
+    private static Func<T1, T2, T3, T4, TResult> Unscripted<T1, T2, T3, T4, TResult>() => (_, _, _, _) => throw new NotSupportedException();
 
     private Task<T> Record<T>(string call, Func<T> script)
     {

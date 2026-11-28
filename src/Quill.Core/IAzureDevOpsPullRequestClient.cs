@@ -33,4 +33,11 @@ public interface IAzureDevOpsPullRequestClient
     Task<PullRequest> CreateAsync(
         PullRequestCreateRequest request,
         CancellationToken cancellationToken = default);
+
+    Task<PullRequestComment> ReplyAsync(
+        int prId,
+        string repo,
+        int threadId,
+        string content,
+        CancellationToken cancellationToken = default);
 }

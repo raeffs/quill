@@ -10,6 +10,9 @@ public class AzureDevOpsPullRequestClient(AzureDevOpsServer server) : IAzureDevO
 {
     private const string RefsHeadsPrefix = "refs/heads/";
     private const string CodeReviewThreadTypeKey = "CodeReviewThreadType";
+    private const string UnknownThreadTypeKey = "CommentThreadNotFoundException";
+    private const int ThreadRootCommentId = 1;
+    private const int TextCommentType = 1;
 
     // Azure DevOps writes this on an end offset to mean "to the end of the line"
     private const int EndOfLineOffset = 2147483647;
@@ -158,17 +161,7 @@ public class AzureDevOpsPullRequestClient(AzureDevOpsServer server) : IAzureDevO
                     continue;
                 }
 
-                var modified = c.LastContentUpdatedDate is { } m && m != c.PublishedDate ? (DateTimeOffset?)m : null;
-                liveComments.Add(new PullRequestComment
-                {
-                    Id = c.Id,
-                    Author = string.IsNullOrEmpty(c.Author?.DisplayName) ? null : c.Author.DisplayName,
-                    CreatedDate = c.PublishedDate,
-                    ModifiedDate = modified,
-                    LastUpdatedDate = c.LastUpdatedDate ?? c.PublishedDate,
-                    UsersLiked = ToDisplayNames(c.UsersLiked),
-                    Content = c.Content,
-                });
+                liveComments.Add(ToComment(c, c.Content));
             }
 
             if (liveComments.Count == 0)
@@ -292,6 +285,56 @@ public class AzureDevOpsPullRequestClient(AzureDevOpsServer server) : IAzureDevO
         var dto = await server.ReadAsync(createRequest, AzureDevOpsJsonContext.Default.PullRequestItemResponse, cancellationToken);
 
         return MapToPullRequest(dto);
+    }
+
+    public async Task<PullRequestComment> ReplyAsync(
+        int prId,
+        string repo,
+        int threadId,
+        string content,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(prId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(repo);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(threadId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(content);
+
+        var body = new CreateThreadCommentBody
+        {
+            Content = content,
+            ParentCommentId = ThreadRootCommentId,
+            CommentType = TextCommentType,
+        };
+
+        var request = ServerRequest.Post(
+            ServerScope.Project,
+            $"{PullRequestRoot(prId, repo)}/threads/{threadId.ToString(CultureInfo.InvariantCulture)}/comments",
+            body,
+            AzureDevOpsJsonContext.Default.CreateThreadCommentBody) with
+        { RejectedWhen = IsUnknownThread };
+        var dto = await server.ReadAsync(request, AzureDevOpsJsonContext.Default.PullRequestThreadCommentResponse, cancellationToken);
+
+        return ToComment(dto, dto.Content ?? content);
+    }
+
+    // The server reports an unknown thread as a 500.
+    private static bool IsUnknownThread(ServerError error) =>
+        error.Status == 500
+        && string.Equals(error.TypeKey, UnknownThreadTypeKey, StringComparison.Ordinal);
+
+    private static PullRequestComment ToComment(PullRequestThreadCommentResponse dto, string content)
+    {
+        var modified = dto.LastContentUpdatedDate is { } m && m != dto.PublishedDate ? (DateTimeOffset?)m : null;
+        return new PullRequestComment
+        {
+            Id = dto.Id,
+            Author = string.IsNullOrEmpty(dto.Author?.DisplayName) ? null : dto.Author.DisplayName,
+            CreatedDate = dto.PublishedDate,
+            ModifiedDate = modified,
+            LastUpdatedDate = dto.LastUpdatedDate ?? dto.PublishedDate,
+            UsersLiked = ToDisplayNames(dto.UsersLiked),
+            Content = content,
+        };
     }
 
     private async Task<string> GetDefaultBranchAsync(string repo, CancellationToken cancellationToken)
