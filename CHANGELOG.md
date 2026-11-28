@@ -26,6 +26,7 @@
 - `wi create`, `backlog create`, `backlog push`: A link failure that the server reports with a status other than 500 keeps the failure mode of its status. Quill used to report it as exit 1 whatever the status.
 - Every command: An interruption, such as Ctrl+C, now always exits 130. It could exit 1, the code of a rejected request. A termination signal exits 143.
 - Every command: A failure outside the command's own handling now prints the error row and exits 4. It used to exit 1 with no row.
+- `wi create`, `backlog create`: When a link from the description fails after the work item exists, the message now starts with `Created work item N, but linking it to 12, 15 failed:`. It names the new work item and each work item that quill did not link. It used to give only the cause.
 
 ### Fixed
 

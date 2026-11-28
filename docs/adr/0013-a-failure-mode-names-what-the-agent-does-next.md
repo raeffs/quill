@@ -64,14 +64,16 @@ Some commands write and then do a later step. `wi create` links the new work
 item and reads it back, `backlog create` writes its id to the file and links
 it, and `pipeline trigger` reads the queued run. When a later step fails, the
 message starts with what quill wrote, such as `Created work item 123, but
-linking it failed:`, and the failure mode stays that of the failure. This holds
-for all five modes. A Defect that hides the id would let the user run the
+linking it to 45 failed:`, and the failure mode stays that of the failure. This
+holds for all five modes. A Defect that hides the id would let the user run the
 command again and make a second work item. It does not hold for an exception
 that no module gave a mode, such as a fault in quill's own mapping code. The
 frame reports that one as a Defect, without the id. An unreadable answer is not
 such an exception: one module sends every request and reads every answer, and
 it gives each unreadable answer its mode. `backlog create` writes the file
-first, so a failed link leaves a file that `backlog push` can send.
+first, so a failed link leaves a file that `backlog push` can send. The first
+link that fails stops the linking. The message names the target of that link
+and each target after it, so the agent knows which links are missing.
 
 Only a write the agent must not do again has later steps. `backlog push`
 updates a work item and then adds links. A second push writes the same values
