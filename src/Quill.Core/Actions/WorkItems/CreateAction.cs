@@ -42,13 +42,7 @@ public static class CreateAction
             Tags: request.Tags,
             Predecessors: request.Predecessors));
 
-        await LaterStep.RunAsync($"Created work item {newId}", "linking it", async () =>
-        {
-            foreach (var targetId in linkIds)
-            {
-                await client.AddRelationAsync(newId, targetId);
-            }
-        });
+        await CreatedWorkItem.LinkAsync(client, newId, linkIds);
 
         // Read the item back so the row is what `wi view` would print: server state, rewritten link text.
         var (created, body) = await LaterStep.RunAsync($"Created work item {newId}", "reading it", async () =>

@@ -233,7 +233,7 @@ public sealed class BacklogPredecessorsTests : IDisposable
 
         using var output = JsonDocument.Parse(_output.ToString());
         output.RootElement.GetProperty("error").GetString()
-            .ShouldStartWith("Created work item 1000, but linking it failed: ");
+            .ShouldStartWith("Created work item 1000, but linking it to 2 failed: ");
         FrontmatterParser.Parse(await ReadFileAsync()).Id.ShouldBe(1000);
     }
 

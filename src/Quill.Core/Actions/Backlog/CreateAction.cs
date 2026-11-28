@@ -79,13 +79,7 @@ public static class CreateAction
 
         await LaterStep.RunAsync($"Created work item {newId}", "writing the file", () => saveFile(updatedContent));
 
-        await LaterStep.RunAsync($"Created work item {newId}", "linking it", async () =>
-        {
-            foreach (var targetId in linkIds)
-            {
-                await client.AddRelationAsync(newId, targetId);
-            }
-        });
+        await CreatedWorkItem.LinkAsync(client, newId, linkIds);
 
         return new CreateResult { Id = newId, Title = parsed.Title };
     }

@@ -111,7 +111,7 @@ public class CreateActionTests
 
         var ex = await Should.ThrowAsync<RejectedException>(() => CreateAction.RunAsync(client, new IdentityResolver(new ScriptedIdentityClient(), TestPersonCache.Create()), new RichText(Config, client, NullLogger<RichText>.Instance), LinkingFile, null, Save));
 
-        ex.Message.ShouldBe("Created work item 1000, but linking it failed: Work item 123 cannot be linked.");
+        ex.Message.ShouldBe("Created work item 1000, but linking it to 123 failed: Work item 123 cannot be linked.");
         ex.InnerException.ShouldBeSameAs(rejected);
     }
 
