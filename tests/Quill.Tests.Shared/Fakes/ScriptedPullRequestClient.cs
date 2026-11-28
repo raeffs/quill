@@ -30,6 +30,8 @@ public sealed class ScriptedPullRequestClient : IAzureDevOpsPullRequestClient
 
     public Func<int, string, int, string, PullRequestThreadStatusChange> SetThreadStatus { get; set; } = Unscripted<int, string, int, string, PullRequestThreadStatusChange>();
 
+    public Func<int, string, string, PullRequestVoteChange, PullRequestReviewer> SetVote { get; set; } = Unscripted<int, string, string, PullRequestVoteChange, PullRequestReviewer>();
+
     public Task<IReadOnlyList<PullRequest>> ListAsync(PullRequestListQuery query, CancellationToken cancellationToken = default)
         => Record("List", () => List(query));
 
@@ -59,6 +61,9 @@ public sealed class ScriptedPullRequestClient : IAzureDevOpsPullRequestClient
 
     public Task<PullRequestThreadStatusChange> SetThreadStatusAsync(int prId, string repo, int threadId, string status, CancellationToken cancellationToken = default)
         => Record($"SetThreadStatus({Format(prId)},{repo},{Format(threadId)},{status})", () => SetThreadStatus(prId, repo, threadId, status));
+
+    public Task<PullRequestReviewer> SetVoteAsync(int prId, string repo, string reviewerId, PullRequestVoteChange change, CancellationToken cancellationToken = default)
+        => Record($"SetVote({Format(prId)},{repo},{reviewerId})", () => SetVote(prId, repo, reviewerId, change));
 
     private static string Format(int value) => value.ToString(CultureInfo.InvariantCulture);
 

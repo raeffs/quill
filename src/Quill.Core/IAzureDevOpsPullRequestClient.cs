@@ -53,4 +53,11 @@ public interface IAzureDevOpsPullRequestClient
         int threadId,
         string status,
         CancellationToken cancellationToken = default);
+
+    Task<PullRequestReviewer> SetVoteAsync(
+        int prId,
+        string repo,
+        string reviewerId,
+        PullRequestVoteChange change,
+        CancellationToken cancellationToken = default);
 }

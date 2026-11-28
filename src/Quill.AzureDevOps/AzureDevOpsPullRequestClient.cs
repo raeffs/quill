@@ -371,6 +371,33 @@ public class AzureDevOpsPullRequestClient(AzureDevOpsServer server) : IAzureDevO
             dto.LastUpdatedDate ?? dto.PublishedDate);
     }
 
+    public async Task<PullRequestReviewer> SetVoteAsync(
+        int prId,
+        string repo,
+        string reviewerId,
+        PullRequestVoteChange change,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(prId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(repo);
+        ArgumentException.ThrowIfNullOrWhiteSpace(reviewerId);
+        ArgumentNullException.ThrowIfNull(change);
+
+        var request = ServerRequest.Put(
+            ServerScope.Project,
+            $"{PullRequestRoot(prId, repo)}/reviewers/{Uri.EscapeDataString(reviewerId)}",
+            new SetVoteBody
+            {
+                Vote = change.Vote,
+                IsReapprove = change.IsReapprove ? true : null,
+                IsRequired = change.KeepRequired ? true : null,
+            },
+            AzureDevOpsJsonContext.Default.SetVoteBody);
+        var dto = await server.ReadAsync(request, AzureDevOpsJsonContext.Default.PullRequestReviewerResponse, cancellationToken);
+
+        return ToReviewer(dto);
+    }
+
     // The server reports an unknown thread as a 500.
     private static bool IsUnknownThread(ServerError error) =>
         error.Status == 500
@@ -416,6 +443,15 @@ public class AzureDevOpsPullRequestClient(AzureDevOpsServer server) : IAzureDevO
 
         return properties.Value.TryGetProperty(CodeReviewThreadTypeKey, out _);
     }
+
+    private static PullRequestReviewer ToReviewer(PullRequestReviewerResponse dto) => new()
+    {
+        Id = dto.Id,
+        DisplayName = dto.DisplayName,
+        Vote = dto.Vote,
+        IsRequired = dto.IsRequired,
+        IsContainer = dto.IsContainer,
+    };
 
     private static string PullRequestRoot(int prId, string repo) =>
         $"_apis/git/repositories/{Uri.EscapeDataString(repo)}/pullRequests/{prId.ToString(CultureInfo.InvariantCulture)}";
@@ -582,14 +618,7 @@ public class AzureDevOpsPullRequestClient(AzureDevOpsServer server) : IAzureDevO
         var reviewers = new List<PullRequestReviewer>(dtoReviewers.Count);
         foreach (var r in dtoReviewers)
         {
-            reviewers.Add(new PullRequestReviewer
-            {
-                Id = r.Id,
-                DisplayName = r.DisplayName,
-                Vote = r.Vote,
-                IsRequired = r.IsRequired,
-                IsContainer = r.IsContainer,
-            });
+            reviewers.Add(ToReviewer(r));
         }
 
         var dtoLabels = dto.Labels ?? [];

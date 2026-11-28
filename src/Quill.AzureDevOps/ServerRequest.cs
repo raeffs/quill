@@ -41,6 +41,9 @@ public sealed record ServerRequest
     public static ServerRequest Patch<TBody>(ServerScope scope, string path, TBody body, JsonTypeInfo<TBody> bodyType) =>
         new(HttpMethod.Patch, scope, path, JsonSerializer.Serialize(body, bodyType), JsonContentType);
 
+    public static ServerRequest Put<TBody>(ServerScope scope, string path, TBody body, JsonTypeInfo<TBody> bodyType) =>
+        new(HttpMethod.Put, scope, path, JsonSerializer.Serialize(body, bodyType), JsonContentType);
+
 #pragma warning disable CA1002, MA0016 // The JSON patch context serialises List<JsonPatchOperation>
     public static ServerRequest JsonPatch(HttpMethod method, ServerScope scope, string path, List<JsonPatchOperation> operations) =>
         new(method, scope, path, JsonSerializer.Serialize(operations, AzureDevOpsJsonContext.Default.ListJsonPatchOperation), JsonPatchContentType);
