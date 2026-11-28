@@ -1,4 +1,3 @@
-using Quill.Core.Markdown;
 using Quill.Core.Models;
 
 namespace Quill.Core.Actions.PullRequests;
@@ -7,7 +6,6 @@ public static class ThreadsAction
 {
     public static async Task<IReadOnlyList<PullRequestThreadResult>> RunAsync(
         IAzureDevOpsPullRequestClient pullRequests,
-        RichText richText,
         PrThreadsRequest request,
         CancellationToken cancellationToken)
     {
@@ -26,6 +24,6 @@ public static class ThreadsAction
             filtered = filtered.Take(request.Limit.Value);
         }
 
-        return await ReviewThreadRenderer.RenderAsync(filtered, richText, cancellationToken);
+        return ReviewThreadRenderer.Render(filtered);
     }
 }

@@ -167,7 +167,7 @@ public class AzureDevOpsPullRequestClient(AzureDevOpsServer server) : IAzureDevO
                     ModifiedDate = modified,
                     LastUpdatedDate = c.LastUpdatedDate ?? c.PublishedDate,
                     UsersLiked = ToDisplayNames(c.UsersLiked),
-                    TextHtml = c.Content,
+                    Content = c.Content,
                 });
             }
 

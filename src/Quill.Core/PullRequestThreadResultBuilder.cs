@@ -31,7 +31,7 @@ public static class PullRequestThreadResultBuilder
         };
     }
 
-    public static PullRequestCommentResult BuildComment(PullRequestComment comment, string markdownText)
+    public static PullRequestCommentResult BuildComment(PullRequestComment comment)
     {
         return new PullRequestCommentResult
         {
@@ -41,7 +41,7 @@ public static class PullRequestThreadResultBuilder
             ModifiedDate = comment.ModifiedDate is { } m ? FormatUtc(m) : null,
             LastUpdatedDate = FormatUtc(comment.LastUpdatedDate),
             UsersLiked = comment.UsersLiked,
-            Text = markdownText,
+            Text = comment.Content,
         };
     }
 

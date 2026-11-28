@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Logging.Abstractions;
-using Quill.Core.Markdown;
 using Quill.Core.Models;
 using Shouldly;
 
@@ -7,27 +5,30 @@ namespace Quill.Core.Tests;
 
 public class ReviewThreadRendererTests
 {
-    private static readonly QuillConfig Config = new()
+    [Theory]
+    [InlineData("Use `List<int>` here, or Dictionary<string, T>.")]
+    [InlineData("```suggestion\nvar items = new List<int>();\n```")]
+    [InlineData("Trailing spaces and a newline.  \n")]
+    [InlineData("<details><summary>Log</summary>\n\ntext\n\n</details>")]
+    [InlineData("See https://devops.example.com/COL/PROJ/_workitems/edit/42")]
+    [InlineData("first\r\nsecond")]
+    [InlineData("")]
+    public void Render_KeepsTheCommentBodyAsTheServerSentIt(string content)
     {
-        ServerUrl = "https://devops.example.com",
-        Collection = "COL",
-        Project = "PROJ",
-        AllowedStates = ["New"],
-    };
+        var rows = ReviewThreadRenderer.Render([Thread(1, content)]);
 
-    [Fact]
-    public async Task RenderAsync_ConvertsEachCommentAndKeepsThreadOrder()
-    {
-        var threads = new[] { Thread(1, "<p>first</p>"), Thread(2, string.Empty) };
-
-        var rows = await ReviewThreadRenderer.RenderAsync(threads, new RichText(Config, new FakeAzureDevOpsClient(), NullLogger<RichText>.Instance), TestContext.Current.CancellationToken);
-
-        rows.Select(r => r.Id).ShouldBe([1, 2]);
-        rows[0].Comments.Single().Text.ShouldBe("first");
-        rows[1].Comments.Single().Text.ShouldBe(string.Empty);
+        rows.Single().Comments.Single().Text.ShouldBe(content);
     }
 
-    private static PullRequestThread Thread(int id, string textHtml) => new()
+    [Fact]
+    public void Render_KeepsThreadOrder()
+    {
+        var rows = ReviewThreadRenderer.Render([Thread(1, "first"), Thread(2, "second")]);
+
+        rows.Select(r => r.Id).ShouldBe([1, 2]);
+    }
+
+    private static PullRequestThread Thread(int id, string content) => new()
     {
         Id = id,
         Status = "active",
@@ -42,7 +43,7 @@ public class ReviewThreadRendererTests
                 CreatedDate = new DateTimeOffset(2026, 1, 1, 9, 0, 0, TimeSpan.Zero),
                 LastUpdatedDate = new DateTimeOffset(2026, 1, 1, 9, 0, 0, TimeSpan.Zero),
                 UsersLiked = [],
-                TextHtml = textHtml,
+                Content = content,
             },
         ],
     };

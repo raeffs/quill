@@ -14,5 +14,5 @@ public class PullRequestComment
 
     public required IReadOnlyList<string> UsersLiked { get; init; }
 
-    public required string TextHtml { get; init; }
+    public required string Content { get; init; }
 }

@@ -41,6 +41,7 @@
 - `.quill.json`: A file that quill cannot parse now fails with `Failed to parse <path>:` and the line, the column and the JSON path. The message used to name neither config file and could hold a .NET type name.
 - Every command: Log output, such as the warning for a linked work item that quill cannot look up, now goes to stderr. It used to go to stdout, where it could land before, after or inside the JSON row.
 - `backlog create`: Quill now writes the new ID to the file before it links the work item. When a link failed, the file used to keep `id: 0`. When quill cannot write the file, it now adds no link.
+- `pr threads`, `pr view --with-threads`: The `text` of a comment is now the Markdown the reviewer wrote. Quill used to parse it as HTML, which removed text in angle brackets such as `List<int>`. Quill no longer trims the text, and no longer rewrites a work item URL in it to `[Type: Title](#id)`.
 
 ## [2.2.0]
 

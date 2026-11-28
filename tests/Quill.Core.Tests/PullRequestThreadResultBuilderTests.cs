@@ -109,11 +109,11 @@ public class PullRequestThreadResultBuilderTests
             ModifiedDate = new DateTimeOffset(2026, 5, 13, 9, 40, 0, TimeSpan.Zero),
             LastUpdatedDate = new DateTimeOffset(2026, 5, 13, 11, 0, 0, TimeSpan.Zero),
             UsersLiked = ["John Roe"],
-            TextHtml = "<p>ignored</p>",
+            Content = "Consider backoff.",
         };
 
         // Act
-        var result = PullRequestThreadResultBuilder.BuildComment(comment, "Consider backoff.");
+        var result = PullRequestThreadResultBuilder.BuildComment(comment);
 
         // Assert
         result.Id.ShouldBe(7);
@@ -137,11 +137,11 @@ public class PullRequestThreadResultBuilderTests
             ModifiedDate = null,
             LastUpdatedDate = new DateTimeOffset(2026, 5, 13, 9, 0, 0, TimeSpan.Zero),
             UsersLiked = Array.Empty<string>(),
-            TextHtml = string.Empty,
+            Content = string.Empty,
         };
 
         // Act
-        var result = PullRequestThreadResultBuilder.BuildComment(comment, string.Empty);
+        var result = PullRequestThreadResultBuilder.BuildComment(comment);
 
         // Assert
         result.Author.ShouldBeNull();

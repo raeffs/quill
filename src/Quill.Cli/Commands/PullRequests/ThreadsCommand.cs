@@ -2,7 +2,6 @@ using System.CommandLine;
 using Microsoft.Extensions.DependencyInjection;
 using Quill.Core;
 using Quill.Core.Actions.PullRequests;
-using Quill.Core.Markdown;
 using Quill.Core.Models;
 
 namespace Quill.Cli.Commands.PullRequests;
@@ -47,7 +46,6 @@ internal static class ThreadsCommand
             return CommandHelpers.RunAsync(
                 ct => ThreadsAction.RunAsync(
                     serviceProvider.GetRequiredService<IAzureDevOpsPullRequestClient>(),
-                    serviceProvider.GetRequiredService<RichText>(),
                     request,
                     ct),
                 CommandHelpers.Context.ListPullRequestThreadResult,

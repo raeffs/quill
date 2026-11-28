@@ -119,7 +119,7 @@ public class AzureDevOpsPullRequestClientThreadsTests
         thread.Comments[0].Id.ShouldBe(1);
         thread.Comments[0].Author.ShouldBe("John Roe");
         thread.Comments[0].ModifiedDate.ShouldBeNull();
-        thread.Comments[0].TextHtml.ShouldBe("Consider exponential backoff here.");
+        thread.Comments[0].Content.ShouldBe("Consider exponential backoff here.");
     }
 
     [Fact]

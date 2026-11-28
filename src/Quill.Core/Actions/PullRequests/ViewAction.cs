@@ -27,7 +27,7 @@ public static class ViewAction
         if (withThreads)
         {
             var rawThreads = await pullRequests.GetThreadsAsync(id, pullRequest.RepoName, cancellationToken);
-            threads = await ReviewThreadRenderer.RenderAsync(rawThreads, richText, cancellationToken);
+            threads = ReviewThreadRenderer.Render(rawThreads);
         }
 
         return PullRequestViewResultBuilder.Build(pullRequest, currentUser.Id, description, linkedWorkItems, threads);
