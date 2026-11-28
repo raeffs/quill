@@ -22,9 +22,9 @@
 - `pr threads --status`: A value other than `active`, `fixed`, `wontFix`, `closed`, `byDesign` and `pending` now exits 3 and lists the six values. It used to print `[]` with exit code 0.
 - `backlog pull`, `backlog push`, `backlog create` (`file-path`), `wi create` (`--title`, `--description-file`), `pr create` (`--description-file`, `--work-item`), `pipeline trigger --branch`: A blank value, and a `--work-item` below 1, now exit 3 before any request. Some of them used to exit 1 or 4.
 - `wi create`, `backlog create`, `backlog push`: A description link to work item 0, such as `[text](#0)`, now exits 3 before any request. It used to reach the server and exit 1.
-- Every command: The message of an exit 2 now ends with `Retry after N seconds.` when the server sent a `Retry-After` value above zero.
+- Every command: The message of an exit 2 now ends with `Retry after N seconds.`, or `Retry after 1 second.`, when the server sent a `Retry-After` value above zero.
 - `wi create`, `backlog create`, `backlog push`: A link failure that the server reports with a status other than 500 keeps the failure mode of its status. Quill used to report it as exit 1 whatever the status.
-- Every command: An interruption, such as Ctrl+C, now exits 130. It used to exit 1, the code of a rejected request.
+- Every command: An interruption, such as Ctrl+C, now always exits 130. It could exit 1, the code of a rejected request. A termination signal exits 143.
 - Every command: A failure outside the command's own handling now prints the error row and exits 4. It used to exit 1 with no row.
 
 ### Fixed

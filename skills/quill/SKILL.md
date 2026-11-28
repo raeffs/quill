@@ -161,8 +161,8 @@ These are the things the help output and a successful run do not tell you.
 | 5 | Denied: the server refused the PAT. | Stop. Tell the user to check the PAT and its scopes. |
 
 - Exit 2 does not prove that a write failed. The server can do the write and still send no usable answer. These commands write: `wi create`, `backlog push`, `backlog create`, `pr create`, `pipeline trigger`, `pipeline cancel` and `pipeline retry`. After exit 2 from one of them, check the server before you run it again: `wi list --title` for a new work item, `wi view` for a push, `pr list --source-branch <branch>` for a new pull request, `pipeline runs` for a new run, and `pipeline view <runId>` for a cancel or a retry. Run the command again only when the write did not happen.
-- When the message of an exit 2 ends with `Retry after N seconds.`, the server asked for that pause. Wait that long before you run the command again.
+- When the message of an exit 2 ends with `Retry after N seconds.`, or `Retry after 1 second.`, the server asked for that pause. Wait that long before you run the command again.
 - Exit 2 also covers causes that no second try fixes: a refused connection, a wrong host name, a TLS failure, or a server fault that stays.
-- Exit 130 is not a failure mode. The user or the harness interrupted quill, and quill prints no error row. After a command that writes, the write may have happened: check as after exit 2.
+- Exit 130 and exit 143 are not failure modes. A signal stopped quill: 130 after an interrupt such as Ctrl+C, 143 after a termination by the harness. Quill prints no error row. After a command that writes, the write may have happened: check as after exit 2.
 
 When the command line itself is wrong, such as a missing argument or an ID below 1, quill reports a usage error on stderr: text with exit 3 and no JSON row. Every other failure prints `{"error": ..., "code": ...}` to stdout.
