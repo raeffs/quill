@@ -8,7 +8,7 @@ public static class PullRequestViewResultBuilder
     public static PullRequestViewResult Build(
         PullRequest pullRequest,
         string currentUserId,
-        string markdownDescription,
+        string description,
         IReadOnlyList<PullRequestLinkedWorkItemResult>? workItems,
         IReadOnlyList<PullRequestThreadResult>? threads)
     {
@@ -48,7 +48,7 @@ public static class PullRequestViewResultBuilder
             Reviewers = reviewers,
             MyVote = matching is null ? null : PullRequestVotes.Name(matching.Vote),
             MyIsRequired = matching?.IsRequired,
-            Description = markdownDescription,
+            Description = description,
             WorkItems = workItems,
             Threads = threads,
         };

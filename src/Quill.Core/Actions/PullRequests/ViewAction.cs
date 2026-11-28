@@ -1,4 +1,3 @@
-using Quill.Core.Markdown;
 using Quill.Core.Models;
 
 namespace Quill.Core.Actions.PullRequests;
@@ -9,15 +8,12 @@ public static class ViewAction
         IAzureDevOpsPullRequestClient pullRequests,
         IWorkItemBatchFetcher fetcher,
         IdentityResolver people,
-        RichText richText,
         int id,
         bool withThreads,
         CancellationToken cancellationToken)
     {
         var currentUser = await people.MeAsync();
         var pullRequest = await pullRequests.GetByIdAsync(id, cancellationToken);
-
-        var description = await richText.ToMarkdownAsync(pullRequest.Description, cancellationToken);
 
         var workItemIds = await pullRequests.GetWorkItemRefsAsync(id, pullRequest.RepoName, cancellationToken);
 
@@ -30,7 +26,7 @@ public static class ViewAction
             threads = ReviewThreadRenderer.Render(rawThreads);
         }
 
-        return PullRequestViewResultBuilder.Build(pullRequest, currentUser.Id, description, linkedWorkItems, threads);
+        return PullRequestViewResultBuilder.Build(pullRequest, currentUser.Id, pullRequest.Description, linkedWorkItems, threads);
     }
 
     private static async Task<IReadOnlyList<PullRequestLinkedWorkItemResult>> BuildLinkedWorkItemsAsync(

@@ -16,7 +16,7 @@ public class PullRequestViewResultBuilderTests
         var result = PullRequestViewResultBuilder.Build(
             pr,
             currentUserId: "me",
-            markdownDescription: "hi",
+            description: "hi",
             workItems: Array.Empty<PullRequestLinkedWorkItemResult>(),
             threads: null);
 
@@ -47,7 +47,7 @@ public class PullRequestViewResultBuilderTests
         var result = PullRequestViewResultBuilder.Build(
             pr,
             currentUserId: string.Empty,
-            markdownDescription: string.Empty,
+            description: string.Empty,
             workItems: null,
             threads: null);
 
@@ -72,7 +72,7 @@ public class PullRequestViewResultBuilderTests
         var result = PullRequestViewResultBuilder.Build(
             pr,
             currentUserId: "me",
-            markdownDescription: string.Empty,
+            description: string.Empty,
             workItems: Array.Empty<PullRequestLinkedWorkItemResult>(),
             threads: null);
 
@@ -97,7 +97,7 @@ public class PullRequestViewResultBuilderTests
         var result = PullRequestViewResultBuilder.Build(
             pr,
             currentUserId: "me",
-            markdownDescription: string.Empty,
+            description: string.Empty,
             workItems: Array.Empty<PullRequestLinkedWorkItemResult>(),
             threads: null);
 
@@ -127,7 +127,7 @@ public class PullRequestViewResultBuilderTests
         var result = PullRequestViewResultBuilder.Build(
             pr,
             currentUserId: "me",
-            markdownDescription: string.Empty,
+            description: string.Empty,
             workItems: Array.Empty<PullRequestLinkedWorkItemResult>(),
             threads: null);
 
@@ -150,7 +150,7 @@ public class PullRequestViewResultBuilderTests
         var result = PullRequestViewResultBuilder.Build(
             pr,
             currentUserId: "me",
-            markdownDescription: string.Empty,
+            description: string.Empty,
             workItems: Array.Empty<PullRequestLinkedWorkItemResult>(),
             threads: null);
 
@@ -174,7 +174,7 @@ public class PullRequestViewResultBuilderTests
         var result = PullRequestViewResultBuilder.Build(
             pr,
             currentUserId: "me",
-            markdownDescription: string.Empty,
+            description: string.Empty,
             workItems: Array.Empty<PullRequestLinkedWorkItemResult>(),
             threads: null);
 
@@ -193,7 +193,7 @@ public class PullRequestViewResultBuilderTests
         var result = PullRequestViewResultBuilder.Build(
             pr,
             currentUserId: "me",
-            markdownDescription: string.Empty,
+            description: string.Empty,
             workItems: Array.Empty<PullRequestLinkedWorkItemResult>(),
             threads: null);
 
@@ -221,7 +221,7 @@ public class PullRequestViewResultBuilderTests
         var result = PullRequestViewResultBuilder.Build(
             pr,
             currentUserId: "me",
-            markdownDescription: string.Empty,
+            description: string.Empty,
             workItems: Array.Empty<PullRequestLinkedWorkItemResult>(),
             threads: threads);
 

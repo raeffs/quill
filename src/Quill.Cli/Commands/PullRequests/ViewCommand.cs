@@ -2,7 +2,6 @@ using System.CommandLine;
 using Microsoft.Extensions.DependencyInjection;
 using Quill.Core;
 using Quill.Core.Actions.PullRequests;
-using Quill.Core.Markdown;
 using Quill.Core.Models;
 
 namespace Quill.Cli.Commands.PullRequests;
@@ -36,7 +35,6 @@ internal static class ViewCommand
                     serviceProvider.GetRequiredService<IAzureDevOpsPullRequestClient>(),
                     serviceProvider.GetRequiredService<IWorkItemBatchFetcher>(),
                     serviceProvider.GetRequiredService<IdentityResolver>(),
-                    serviceProvider.GetRequiredService<RichText>(),
                     id,
                     withThreads,
                     ct),
