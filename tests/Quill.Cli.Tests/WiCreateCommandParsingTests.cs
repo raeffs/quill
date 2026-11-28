@@ -136,5 +136,23 @@ public class WiCreateCommandParsingTests
         exitCode.ShouldBe(3);
     }
 
+    [Theory]
+    [InlineData(" ", "--description-file", "notes.md", "--title must not be empty.")]
+    [InlineData("Write the importer", "--description-file", "", "--description-file must not be empty.")]
+    public void Parse_BlankTitleOrDescriptionFile_ProducesTheMessage(string title, string flag, string value, string message)
+    {
+        var parseResult = CliHost.Parse(["wi", "create", "--type", "Task", "--title", title, "--parent", "5", flag, value], TestServices.Empty);
+
+        parseResult.Errors.Select(e => e.Message).ShouldContain(message, StringComparer.Ordinal);
+    }
+
+    [Fact]
+    public void Parse_DescriptionFileDash_IsAccepted()
+    {
+        var parseResult = CliHost.Parse(["wi", "create", "--type", "Task", "--title", "Write the importer", "--parent", "5", "--description-file", "-"], TestServices.Empty);
+
+        parseResult.Errors.ShouldBeEmpty();
+    }
+
     private static string[] Args(string type) => ["wi", "create", "--type", type, "--title", "t", "--parent", "42"];
 }

@@ -153,4 +153,22 @@ public class ExitCodeTests
 
         exitCode.ShouldBe(3);
     }
+
+    [Theory]
+    [InlineData("backlog", "pull", "5", "")]
+    [InlineData("backlog", "pull", "5", " ")]
+    [InlineData("backlog", "push", "")]
+    [InlineData("backlog", "create", "")]
+    [InlineData("wi", "create", "--type", "Task", "--title", "Write the importer", "--parent", "5", "--description-file", "")]
+    [InlineData("wi", "create", "--type", "Task", "--title", " ", "--parent", "5")]
+    [InlineData("pr", "create", "--repo", "Contoso", "--source-branch", "feature/login", "--title", "Add the login", "--description-file", " ")]
+    [InlineData("pr", "create", "--repo", "Contoso", "--source-branch", "feature/login", "--title", "Add the login", "--work-item", "0")]
+    [InlineData("pr", "create", "--repo", "Contoso", "--source-branch", "feature/login", "--title", "Add the login", "--work-item", "5", "--work-item", "0")]
+    [InlineData("pipeline", "trigger", "42", "--branch", " ")]
+    public async Task InvokeAsync_InputQuillCanRefuseItself_Returns3(params string[] args)
+    {
+        var exitCode = await CliHost.InvokeAsync(args, TestServices.Empty);
+
+        exitCode.ShouldBe(3);
+    }
 }

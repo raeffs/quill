@@ -12,6 +12,8 @@ internal static class CreateCommand
     public static Command Create(IServiceProvider serviceProvider)
     {
         var fileArg = new Argument<string>("file-path") { Description = "Path to the markdown file with frontmatter" };
+        Validators.NotEmpty(fileArg, "file-path");
+
         var assigneeOption = new Option<string?>("--assignee") { Description = "Person to assign the work item to. Accepts @me, a display name, a unique name or an email address. Defaults to @me." };
 
         var command = new Command("create", "Create a new work item on Azure DevOps from a markdown file")

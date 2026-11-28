@@ -20,6 +20,7 @@
 - `wi create --description-file`, `pr create --description-file`, `backlog create`, `backlog push`: A path that exists but cannot be read, such as a directory, now fails with `Cannot read <path>:` and the reason. It used to fail with `File not found`. The exit code stays 3.
 - `pr list`, `pr view`, `backlog push`, `backlog create` and every flag that names a person: Quill saves each person and group it resolves, and the current user, in `people.json` in the user's cache directory and uses the file for 24 hours. A second run sends no identity request. The file is safe to delete.
 - `pr threads --status`: A value other than `active`, `fixed`, `wontFix`, `closed`, `byDesign` and `pending` now exits 3 and lists the six values. It used to print `[]` with exit code 0.
+- `backlog pull`, `backlog push`, `backlog create` (`file-path`), `wi create` (`--title`, `--description-file`), `pr create` (`--description-file`, `--work-item`), `pipeline trigger --branch`: A blank value, and a `--work-item` below 1, now exit 3 before any request. Some of them used to exit 1 or 4.
 
 ### Fixed
 

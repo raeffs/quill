@@ -62,4 +62,16 @@ public class BacklogCommandParsingTests
 
         root.Subcommands.Select(c => c.Name).ShouldBe(["backlog", "pipeline", "pr", "wi"], ignoreOrder: true);
     }
+
+    [Theory]
+    [InlineData("pull", "5", "")]
+    [InlineData("pull", "5", " ")]
+    [InlineData("push", "")]
+    [InlineData("create", "")]
+    public void Parse_BlankFilePath_ProducesTheMessage(params string[] args)
+    {
+        var parseResult = CliHost.Parse(["backlog", .. args], TestServices.Empty);
+
+        parseResult.Errors.Select(e => e.Message).ShouldContain("file-path must not be empty.", StringComparer.Ordinal);
+    }
 }

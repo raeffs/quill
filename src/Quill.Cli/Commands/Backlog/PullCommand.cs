@@ -16,6 +16,7 @@ internal static class PullCommand
         var fileArg = new Argument<string>("file-path") { Description = "Path to write the markdown file" };
 
         Validators.PositiveInteger(idArg, "work-item-id");
+        Validators.NotEmpty(fileArg, "file-path");
 
         var command = new Command("pull", "Pull a work item from Azure DevOps to a local markdown file")
         {

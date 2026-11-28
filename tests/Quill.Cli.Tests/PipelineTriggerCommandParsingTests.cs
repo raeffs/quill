@@ -75,4 +75,14 @@ public class PipelineTriggerCommandParsingTests
         // Assert
         parseResult.Errors.ShouldNotBeEmpty();
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    public void Parse_BlankBranch_ProducesTheMessage(string branch)
+    {
+        var parseResult = CliHost.Parse([.. Prefix, "--branch", branch], TestServices.Empty);
+
+        parseResult.Errors.Select(e => e.Message).ShouldContain("--branch must not be empty.", StringComparer.Ordinal);
+    }
 }

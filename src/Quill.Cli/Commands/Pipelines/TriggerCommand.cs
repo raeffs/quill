@@ -19,13 +19,7 @@ internal static class TriggerCommand
             Description = "Branch short name, for example main. Without it, the server runs the pipeline's default branch.",
         };
 
-        branchOption.Validators.Add(result =>
-        {
-            if (result.Tokens.Count > 0 && string.IsNullOrEmpty(result.Tokens[0].Value))
-            {
-                result.AddError("--branch must not be empty.");
-            }
-        });
+        Validators.NotEmpty(branchOption, "--branch");
 
         var parameterOption = new Option<string[]>("--parameter")
         {

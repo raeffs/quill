@@ -14,6 +14,8 @@ internal static class PushCommand
     {
         var fileArg = new Argument<string>("file-path") { Description = "Path to the markdown file to push" };
 
+        Validators.NotEmpty(fileArg, "file-path");
+
         var command = new Command("push", "Push a local markdown file to Azure DevOps")
         {
             fileArg,

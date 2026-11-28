@@ -104,4 +104,27 @@ public class PrCreateCommandParsingTests
         parseResult.GetValue<string?>("--target-branch").ShouldBe("develop");
         parseResult.GetValue<string?>("--description-file").ShouldBe("-");
     }
+
+    [Theory]
+    [InlineData("--work-item must be a positive integer.", "--work-item", "0")]
+    [InlineData("--work-item must be a positive integer.", "--work-item", "5", "--work-item", "0")]
+    [InlineData("--description-file must not be empty.", "--description-file", " ")]
+    public void Parse_ValueQuillCanRefuseItself_ProducesTheMessage(string message, params string[] flags)
+    {
+        var parseResult = CliHost.Parse(
+            ["pr", "create", "--repo", "Contoso", "--source-branch", "feature/login", "--title", "Add the login", .. flags],
+            TestServices.Empty);
+
+        parseResult.Errors.Select(e => e.Message).ShouldContain(message, StringComparer.Ordinal);
+    }
+
+    [Fact]
+    public void Parse_TwoPositiveWorkItems_IsAccepted()
+    {
+        var parseResult = CliHost.Parse(
+            ["pr", "create", "--repo", "Contoso", "--source-branch", "feature/login", "--title", "Add the login", "--work-item", "5", "--work-item", "6"],
+            TestServices.Empty);
+
+        parseResult.Errors.ShouldBeEmpty();
+    }
 }

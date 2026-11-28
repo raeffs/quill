@@ -42,11 +42,15 @@ internal static class CreateCommand
             Description = "Path to a markdown file with the description. Pass - to read stdin.",
         };
 
+        Validators.NotEmpty(descriptionFileOption, "--description-file");
+
         var workItemOption = new Option<int[]>("--work-item")
         {
             Description = "Work item ID to link. Repeat for more than one.",
             AllowMultipleArgumentsPerToken = false,
         };
+
+        Validators.PositiveInteger(workItemOption, "--work-item");
 
         var command = new Command("create", "Open a pull request as a draft and print it to stdout as JSON")
         {

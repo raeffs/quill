@@ -32,6 +32,8 @@ internal static class CreateCommand
             Required = true,
         };
 
+        Validators.NotEmpty(titleOption, "--title");
+
         var parentOption = new Option<int>("--parent")
         {
             Description = "The parent work item ID.",
@@ -44,6 +46,8 @@ internal static class CreateCommand
         {
             Description = "Path to a markdown file with the description. Pass - to read stdin.",
         };
+
+        Validators.NotEmpty(descriptionFileOption, "--description-file");
 
         var assigneeOption = new Option<string?>("--assignee")
         {
