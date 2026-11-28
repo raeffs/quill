@@ -32,7 +32,7 @@ internal static class ResolveCommand
 
         command.Validators.Add(result =>
         {
-            if (result.GetResult(statusOption) is null)
+            if (result.GetResult(statusOption) is null or { Tokens.Count: 0 })
             {
                 result.AddError($"--status is required and must be one of: {statuses}.");
             }

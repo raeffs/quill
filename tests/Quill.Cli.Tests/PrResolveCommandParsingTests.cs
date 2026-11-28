@@ -29,6 +29,16 @@ public class PrResolveCommandParsingTests
         parseResult.Errors.Select(e => e.Message).ShouldBe([$"--status is required and must be one of: {Six}."]);
     }
 
+    [Fact]
+    public void Parse_StatusWithoutValue_ListsTheSixValues()
+    {
+        var parseResult = CliHost.Parse(["pr", "resolve", "42", "7", "--status"], TestServices.Empty);
+
+        parseResult.Errors.Select(e => e.Message).ShouldContain(
+            $"--status is required and must be one of: {Six}.",
+            StringComparer.Ordinal);
+    }
+
     [Theory]
     [InlineData("unknown")]
     [InlineData("wontfix")]
