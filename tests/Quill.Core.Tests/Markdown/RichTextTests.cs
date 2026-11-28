@@ -659,6 +659,22 @@ public class RichTextTests
         result.ShouldNotContain("data-lang");
     }
 
+    [Theory]
+    [InlineData("See [the bug](#0).", "[the bug](#0)")]
+    [InlineData("See [the bug](#00).", "[the bug](#00)")]
+    [InlineData("See [the story](#5) and [the bug](#0).", "[the bug](#0)")]
+    public void RejectBadLinks_LinkToZero_ThrowsUsageThatNamesTheLink(string markdown, string link) =>
+        Should.Throw<UsageException>(() => RichText.RejectBadLinks(markdown))
+            .Message.ShouldBe($"Work item link '{link}' must name a positive ID.");
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("See [the story](#5).")]
+    [InlineData("See [the docs](https://docs.contoso.example/#0).")]
+    public void RejectBadLinks_NoBadLink_Returns(string? markdown) =>
+        Should.NotThrow(() => RichText.RejectBadLinks(markdown));
+
     private static RichText CreateRichText(FakeAzureDevOpsClient? fake = null) =>
         new(Config, fake ?? new FakeAzureDevOpsClient(), NullLogger<RichText>.Instance);
 

@@ -375,6 +375,19 @@ public class CreateActionTests
         client.CreateCall.ShouldBeNull();
     }
 
+    [Fact]
+    public async Task RunAsync_LinkToWorkItemZero_ThrowsBeforeAnyRequest()
+    {
+        var client = new FakeAzureDevOpsClient();
+        var identity = new ScriptedIdentityClient();
+
+        var ex = await Should.ThrowAsync<UsageException>(() => CreateAction.RunAsync(client, new IdentityResolver(identity, TestPersonCache.Create()), new RichText(Config, client, NullLogger<RichText>.Instance), Request("Task", description: "See [the bug](#0).")));
+
+        ex.Message.ShouldBe("Work item link '[the bug](#0)' must name a positive ID.");
+        client.Calls.ShouldBeEmpty();
+        identity.Calls.ShouldBeEmpty();
+    }
+
     private static WorkItemCreateRequest Request(
         string type,
         string? description = null,

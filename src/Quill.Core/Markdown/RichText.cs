@@ -7,6 +7,14 @@ public sealed class RichText(QuillConfig config, IWorkItemBatchFetcher fetcher, 
 {
     private readonly Dictionary<int, WorkItem?> _workItems = [];
 
+    public static void RejectBadLinks(string? markdown)
+    {
+        if (!string.IsNullOrEmpty(markdown))
+        {
+            MarkdownConverter.RejectBadLinks(markdown);
+        }
+    }
+
     public async Task<string> ToMarkdownAsync(string? html, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrEmpty(html))

@@ -119,6 +119,17 @@ internal static partial class MarkdownConverter
         return markdown;
     }
 
+    internal static void RejectBadLinks(string markdown)
+    {
+        foreach (Match match in WorkItemLinkRegex().Matches(markdown))
+        {
+            if (TryParseWorkItemId(match, out var id) && id == 0)
+            {
+                throw new UsageException($"Work item link '{match.Value}' must name a positive ID.");
+            }
+        }
+    }
+
     private static bool TryParseWorkItemId(Match match, out int id) =>
         int.TryParse(match.Groups[2].Value, NumberStyles.None, CultureInfo.InvariantCulture, out id);
 

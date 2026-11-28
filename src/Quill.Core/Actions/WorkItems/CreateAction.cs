@@ -9,6 +9,8 @@ public static class CreateAction
     public static async Task<ViewResult> RunAsync(
         IAzureDevOpsClient client, IdentityResolver people, RichText richText, WorkItemCreateRequest request)
     {
+        RichText.RejectBadLinks(request.DescriptionMarkdown);
+
         var parent = await client.GetWorkItemAsync(request.ParentId);
 
         var validation = ParentValidator.ValidateType(request.Type, parent);

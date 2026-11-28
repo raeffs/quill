@@ -21,6 +21,7 @@
 - `pr list`, `pr view`, `backlog push`, `backlog create` and every flag that names a person: Quill saves each person and group it resolves, and the current user, in `people.json` in the user's cache directory and uses the file for 24 hours. A second run sends no identity request. The file is safe to delete.
 - `pr threads --status`: A value other than `active`, `fixed`, `wontFix`, `closed`, `byDesign` and `pending` now exits 3 and lists the six values. It used to print `[]` with exit code 0.
 - `backlog pull`, `backlog push`, `backlog create` (`file-path`), `wi create` (`--title`, `--description-file`), `pr create` (`--description-file`, `--work-item`), `pipeline trigger --branch`: A blank value, and a `--work-item` below 1, now exit 3 before any request. Some of them used to exit 1 or 4.
+- `wi create`, `backlog create`, `backlog push`: A description link to work item 0, such as `[text](#0)`, now exits 3 before any request. It used to reach the server and exit 1.
 
 ### Fixed
 

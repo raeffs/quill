@@ -38,6 +38,8 @@ public static class CreateAction
             throw new UsageException("Frontmatter must contain a positive 'parentId' field.");
         }
 
+        RichText.RejectBadLinks(parsed.Body);
+
         var parentWorkItem = await client.GetWorkItemAsync(parsed.ParentId.Value);
         var currentUser = await people.MeAsync();
 

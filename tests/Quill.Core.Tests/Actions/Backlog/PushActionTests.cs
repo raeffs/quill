@@ -88,6 +88,19 @@ public class PushActionTests
         row.RelationsAdded.ShouldBe([200]);
     }
 
+    [Fact]
+    public async Task RunAsync_LinkToWorkItemZero_ThrowsBeforeAnyRequest()
+    {
+        var client = new FakeAzureDevOpsClient();
+        var identity = new ScriptedIdentityClient();
+
+        var ex = await Should.ThrowAsync<UsageException>(() => PushAction.RunAsync(client, new IdentityResolver(identity, TestPersonCache.Create()), Config, new RichText(Config, client, NullLogger<RichText>.Instance), "---\nid: 5\ntype: Task\ntitle: T\n---\n\nSee [the bug](#0).\n"));
+
+        ex.Message.ShouldBe("Work item link '[the bug](#0)' must name a positive ID.");
+        client.Calls.ShouldBeEmpty();
+        identity.Calls.ShouldBeEmpty();
+    }
+
     private static WorkItem WorkItem(int id, string state, IReadOnlyList<WorkItemRelation>? relations = null) => new()
     {
         Id = id,
