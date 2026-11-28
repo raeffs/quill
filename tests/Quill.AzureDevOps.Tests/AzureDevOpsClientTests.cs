@@ -841,6 +841,16 @@ public class AzureDevOpsClientTests
     }
 
     [Fact]
+    public async Task CreateWorkItem_LinkCodeOn503_StaysUnavailable()
+    {
+        using var handler = new FakeHttpHandler("""{"message":"TF201035: Adding a Predecessor link between work items 1 and 2 would result in a circular relationship."}""", HttpStatusCode.ServiceUnavailable);
+        using var httpClient = TestHttp.Client(handler);
+        var client = new AzureDevOpsClient(TestHttp.Server(httpClient));
+
+        await Should.ThrowAsync<UnavailableException>(() => client.CreateWorkItemAsync(new WorkItemCreatePatch("Task", "T", 100, Predecessors: [2])));
+    }
+
+    [Fact]
     public async Task UpdateWorkItem_SelfLinkReportedAs500_ThrowsRejected()
     {
         using var handler = new FakeHttpHandler("""{"message":"TF201033: A work item cannot be linked to itself."}""", HttpStatusCode.InternalServerError);

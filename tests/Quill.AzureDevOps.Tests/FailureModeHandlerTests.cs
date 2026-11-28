@@ -288,6 +288,73 @@ public class FailureModeHandlerTests
         await Should.ThrowAsync<UnavailableException>(() => client.SendAsync(request, TestContext.Current.CancellationToken));
     }
 
+    [Theory]
+    [InlineData(30.0, " Retry after 30 seconds.")]
+    [InlineData(1.0, " Retry after 1 second.")]
+    [InlineData(1.2, " Retry after 2 seconds.")]
+    public async Task SendAsync_RetryAfterAboveZero_EndsTheMessageWithIt(double seconds, string suffix)
+    {
+        using var inner = new ScriptedHandler(_ =>
+        {
+            var response = Respond(HttpStatusCode.TooManyRequests);
+            response.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.FromSeconds(seconds));
+            return response;
+        });
+        using var client = TestHttp.Client(inner);
+
+        var exception = await Should.ThrowAsync<UnavailableException>(() => client.GetAsync(Url, TestContext.Current.CancellationToken));
+
+        exception.Message.ShouldEndWith(suffix);
+    }
+
+    [Fact]
+    public async Task SendAsync_ServerMessageAndRetryAfter_PutsTheValueAfterTheStatus()
+    {
+        using var inner = new ScriptedHandler(_ =>
+        {
+            var response = Respond(HttpStatusCode.ServiceUnavailable, """{"message":"TF400733: The request has been canceled."}""");
+            response.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.FromSeconds(30));
+            return response;
+        });
+        using var client = TestHttp.Client(inner);
+
+        var exception = await Should.ThrowAsync<UnavailableException>(() => client.GetAsync(Url, TestContext.Current.CancellationToken));
+
+        exception.Message.ShouldBe("TF400733: The request has been canceled. (503) Retry after 30 seconds.");
+    }
+
+    [Fact]
+    public async Task SendAsync_RetryAfterZero_AddsNothingToTheMessage()
+    {
+        using var inner = new ScriptedHandler(_ =>
+        {
+            var response = Respond(HttpStatusCode.TooManyRequests);
+            response.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.Zero);
+            return response;
+        });
+        using var client = TestHttp.Client(inner);
+
+        var exception = await Should.ThrowAsync<UnavailableException>(() => client.GetAsync(Url, TestContext.Current.CancellationToken));
+
+        exception.Message.ShouldNotContain("Retry after");
+    }
+
+    [Fact]
+    public async Task SendAsync_RetryAfterDateInThePast_AddsNothingToTheMessage()
+    {
+        using var inner = new ScriptedHandler(_ =>
+        {
+            var response = Respond(HttpStatusCode.TooManyRequests);
+            response.Headers.RetryAfter = new RetryConditionHeaderValue(DateTimeOffset.UtcNow.AddMinutes(-5));
+            return response;
+        });
+        using var client = TestHttp.Client(inner);
+
+        var exception = await Should.ThrowAsync<UnavailableException>(() => client.GetAsync(Url, TestContext.Current.CancellationToken));
+
+        exception.Message.ShouldNotContain("Retry after");
+    }
+
     private static HttpRequestMessage RequestRejectingInvalidBuildState()
     {
         var request = new HttpRequestMessage(HttpMethod.Get, Url);

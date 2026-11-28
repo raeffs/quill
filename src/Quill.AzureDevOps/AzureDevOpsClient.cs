@@ -236,7 +236,8 @@ public class AzureDevOpsClient(AzureDevOpsServer server) : IAzureDevOpsClient, I
 
     // The server reports a cycle and a self-link as a 500 with a TF code.
     private static bool IsLinkRule(ServerError error) =>
-        error.Message is not null
+        error.Status == 500
+        && error.Message is not null
         && (error.Message.StartsWith(CircularLinkErrorCode, StringComparison.Ordinal)
             || error.Message.StartsWith(SelfLinkErrorCode, StringComparison.Ordinal));
 

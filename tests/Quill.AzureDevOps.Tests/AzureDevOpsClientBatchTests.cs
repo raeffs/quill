@@ -236,8 +236,8 @@ public class AzureDevOpsClientBatchTests
     {
         using var handler = new RecordingHandler(
         [
-            new FakeResponse(HttpStatusCode.TooManyRequests, "slow down", RetryAfterSeconds: 1),
-            new FakeResponse(HttpStatusCode.TooManyRequests, "slow down", RetryAfterSeconds: 1),
+            new FakeResponse(HttpStatusCode.TooManyRequests, "slow down", RetryAfterSeconds: 0),
+            new FakeResponse(HttpStatusCode.TooManyRequests, "slow down", RetryAfterSeconds: 0),
         ]);
         using var httpClient = TestHttp.Client(handler);
         var client = new AzureDevOpsClient(TestHttp.Server(httpClient));
