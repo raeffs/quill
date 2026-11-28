@@ -10,6 +10,20 @@ public static class PullRequestVotes
     public const string Rejected = "rejected";
     public const string NoVote = "noVote";
 
+    public static IReadOnlyList<string> All { get; } = [Approved, ApprovedWithSuggestions, WaitingForAuthor, Rejected, NoVote];
+
+    public static bool IsKnown(string value) => All.Contains(value, StringComparer.Ordinal);
+
+    public static int Number(string name) => name switch
+    {
+        Approved => 10,
+        ApprovedWithSuggestions => 5,
+        WaitingForAuthor => -5,
+        Rejected => -10,
+        NoVote => 0,
+        _ => throw new ArgumentException($"'{name}' is not a vote.", nameof(name)),
+    };
+
     public static string Name(int vote) => vote switch
     {
         10 => Approved,
