@@ -35,6 +35,11 @@ An answer quill cannot read is a Defect, and so is every exception that no
 module gave a mode. The frame can therefore print an error row for every
 failure after a successful parse.
 
+A cancellation is not a failure mode. When the user or the harness interrupts
+quill, it exits 130 and prints no error row, because no action of the agent
+follows from an interruption. An exception that leaves a command outside the
+frame is a Defect like any other: quill prints the error row and exits 4.
+
 The error row keeps two keys, `error` and `code`. We considered a marker key on
 the row in place of a new code. The agent would then read two things to choose
 one action, and a loop that watches only the exit code would never see the

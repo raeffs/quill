@@ -9,6 +9,8 @@ namespace Quill.Cli;
 
 internal static class CliHost
 {
+    private const int CancelledExitCode = 130;
+
     // Response-file expansion treats any argument starting with `@` as a file path,
     // which swallows valid values like `--assignee @me`. Disable it globally.
     public static ParserConfiguration ParserConfiguration { get; } = new()
@@ -33,13 +35,34 @@ internal static class CliHost
         return BuildRootCommand(serviceProvider).Parse(args, ParserConfiguration);
     }
 
-    public static async Task<int> InvokeAsync(string[] args, IServiceProvider serviceProvider)
-    {
-        var parseResult = Parse(args, serviceProvider);
+    public static Task<int> InvokeAsync(string[] args, IServiceProvider serviceProvider) =>
+        InvokeRootAsync(BuildRootCommand(serviceProvider), args, CancellationToken.None);
 
-        // InvokeAsync reports parse failures only, as 1. Quill reports every usage error as 3.
+    internal static async Task<int> InvokeRootAsync(RootCommand rootCommand, string[] args, CancellationToken cancellationToken)
+    {
+        var parseResult = rootCommand.Parse(args, ParserConfiguration);
+
+        // The library's own handler turns every exception that leaves an action into 1, the Rejected code.
+        // With it off, a cancellation and a defect outside the frame each get their own code here.
+        // The library still reports a parse failure as 1. Quill reports every usage error as 3.
         // A command that ran and failed reports through Environment.ExitCode, which InvokeAsync does not read.
-        var invokeExitCode = await parseResult.InvokeAsync();
+        var configuration = new InvocationConfiguration { EnableDefaultExceptionHandler = false };
+        int invokeExitCode;
+        try
+        {
+            invokeExitCode = await parseResult.InvokeAsync(configuration, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            return CancelledExitCode;
+        }
+#pragma warning disable CA1031 // An exception outside the frame is a Defect like one inside it
+        catch (Exception ex)
+        {
+            CommandHelpers.HandleError(ex);
+            return Environment.ExitCode;
+        }
+#pragma warning restore CA1031
 
         if (parseResult.Errors.Count > 0)
         {
