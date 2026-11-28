@@ -157,6 +157,7 @@ These are the things the help output and a successful run do not tell you.
 - Quill sends the text of a reply as it is, and the server reads it as Markdown. Write `#123` to link work item 123. The `[text](#123)` form of the backlog files does not link here.
 - `pr reply` does not resolve the thread. The thread keeps its status.
 - Take the thread ID and the pull request ID of `pr reply` from the same `pr threads` call, and use no other thread ID. The server does not check that the thread belongs to the pull request: it posts the reply to the thread, whatever pull request the command names. The server also accepts a reply on a system thread. `pr threads` hides those threads and the web UI does not show the reply, so nobody reads it.
+- An unknown thread ID exits 1 with the server's message. The server accepts a reply on a completed pull request.
 - `pr resolve <pr-id> <thread-id> --status <status>` sets the status of one review thread and prints `id`, `status` and `lastUpdatedDate`, as a `pr threads` row names them. `status` is the status that the server stored.
 - `--status` of `pr resolve` takes the spelling that `pr threads` prints: `active`, `fixed`, `wontFix`, `closed`, `byDesign` or `pending`. Any other value, and a missing `--status`, exits 3.
 - `pr resolve --status active` reopens a thread.
@@ -165,7 +166,6 @@ These are the things the help output and a successful run do not tell you.
 - Take the thread ID and the pull request ID of `pr resolve` from the same `pr threads` call, and use no other thread ID. The server does not check that the thread belongs to the pull request, and it accepts a status on a system thread, which `pr threads` hides.
 - An unknown thread ID exits 1 from `pr resolve`.
 - The server accepts a status on a completed or an abandoned pull request, and it accepts a status that the thread already has.
-- An unknown thread ID exits 1 with the server's message. The server accepts a reply on a completed pull request.
 
 ## Exit codes
 
