@@ -45,6 +45,16 @@ public static class PullRequestThreadResultBuilder
         };
     }
 
+    public static PullRequestThreadStatusResult BuildStatus(PullRequestThreadStatusChange change)
+    {
+        return new PullRequestThreadStatusResult
+        {
+            Id = change.Id,
+            Status = change.Status,
+            LastUpdatedDate = FormatUtc(change.LastUpdatedDate),
+        };
+    }
+
     private static string FormatUtc(DateTimeOffset value) =>
         value.UtcDateTime.ToString(IsoUtcFormat, CultureInfo.InvariantCulture);
 }
