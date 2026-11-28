@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `quill pr reply`: Adds a reply to a review thread.
+
 ## [3.0.0]
 
 ### Added
