@@ -287,6 +287,31 @@ public class PullRequestViewResultBuilderTests
         stub.ParentId.ShouldBeNull();
     }
 
+    [Fact]
+    public void BuildEdited_HoldsTheViewRowWithoutFourKeys()
+    {
+        var pr = MakePullRequest(
+            [new PullRequestReviewer { Id = "reviewer-1", DisplayName = "Jane Doe", Vote = 10, IsRequired = true }],
+            description: "Why.",
+            mergeStatus: "succeeded",
+            labels: ["backend"]);
+
+        using var view = System.Text.Json.JsonSerializer.SerializeToDocument(
+            PullRequestViewResultBuilder.Build(pr, currentUserId: string.Empty, workItems: null, threads: null));
+        using var edited = System.Text.Json.JsonSerializer.SerializeToDocument(PullRequestViewResultBuilder.BuildEdited(pr));
+
+        var expected = view.RootElement.EnumerateObject()
+            .Where(p => p.Name is not ("myVote" or "myIsRequired"))
+            .Select(p => (p.Name, Json: p.Value.GetRawText()))
+            .ToList();
+        var actual = edited.RootElement.EnumerateObject()
+            .Select(p => (p.Name, Json: p.Value.GetRawText()))
+            .ToList();
+
+        actual.ShouldBe(expected);
+        actual.Count.ShouldBe(18);
+    }
+
     private static PullRequest MakePullRequest(
         IReadOnlyList<PullRequestReviewer> reviewers,
         string description = "",

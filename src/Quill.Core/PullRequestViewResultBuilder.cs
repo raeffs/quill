@@ -14,18 +14,6 @@ public static class PullRequestViewResultBuilder
         var matching = pullRequest.Reviewers.FirstOrDefault(
             r => string.Equals(r.Id, currentUserId, StringComparison.Ordinal));
 
-        var reviewers = new List<PullRequestReviewerResult>(pullRequest.Reviewers.Count);
-        foreach (var r in pullRequest.Reviewers)
-        {
-            reviewers.Add(new PullRequestReviewerResult
-            {
-                DisplayName = r.DisplayName,
-                Vote = PullRequestVotes.Name(r.Vote),
-                IsRequired = r.IsRequired,
-                IsContainer = r.IsContainer,
-            });
-        }
-
         return new PullRequestViewResult
         {
             Id = pullRequest.Id,
@@ -44,12 +32,39 @@ public static class PullRequestViewResultBuilder
             LastMergeTargetCommit = pullRequest.LastMergeTargetCommit,
             Labels = pullRequest.Labels,
             Votes = PullRequestVotes.Count(pullRequest.Reviewers),
-            Reviewers = reviewers,
+            Reviewers = BuildReviewers(pullRequest.Reviewers),
             MyVote = matching is null ? null : PullRequestVotes.Name(matching.Vote),
             MyIsRequired = matching?.IsRequired,
             Description = pullRequest.Description,
             WorkItems = workItems,
             Threads = threads,
+        };
+    }
+
+    public static PullRequestEditResult BuildEdited(PullRequest pullRequest)
+    {
+        ArgumentNullException.ThrowIfNull(pullRequest);
+
+        return new PullRequestEditResult
+        {
+            Id = pullRequest.Id,
+            Title = pullRequest.Title,
+            Author = pullRequest.AuthorDisplayName,
+            State = pullRequest.Status,
+            IsDraft = pullRequest.IsDraft,
+            Repo = pullRequest.RepoName,
+            Url = pullRequest.WebUrl,
+            SourceBranch = pullRequest.SourceBranch,
+            TargetBranch = pullRequest.TargetBranch,
+            CreatedDate = FormatIsoUtc(pullRequest.CreatedDate),
+            ClosedDate = pullRequest.ClosedDate is null ? null : FormatIsoUtc(pullRequest.ClosedDate.Value),
+            MergeStatus = pullRequest.MergeStatus,
+            LastMergeSourceCommit = pullRequest.LastMergeSourceCommit,
+            LastMergeTargetCommit = pullRequest.LastMergeTargetCommit,
+            Labels = pullRequest.Labels,
+            Votes = PullRequestVotes.Count(pullRequest.Reviewers),
+            Reviewers = BuildReviewers(pullRequest.Reviewers),
+            Description = pullRequest.Description,
         };
     }
 
@@ -73,6 +88,23 @@ public static class PullRequestViewResultBuilder
             Id = id,
             Error = error,
         };
+    }
+
+    private static List<PullRequestReviewerResult> BuildReviewers(IReadOnlyList<PullRequestReviewer> source)
+    {
+        var reviewers = new List<PullRequestReviewerResult>(source.Count);
+        foreach (var r in source)
+        {
+            reviewers.Add(new PullRequestReviewerResult
+            {
+                DisplayName = r.DisplayName,
+                Vote = PullRequestVotes.Name(r.Vote),
+                IsRequired = r.IsRequired,
+                IsContainer = r.IsContainer,
+            });
+        }
+
+        return reviewers;
     }
 
     private static string FormatIsoUtc(DateTimeOffset value)
