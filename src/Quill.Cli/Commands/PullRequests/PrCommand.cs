@@ -10,6 +10,7 @@ internal static class PrCommand
         {
             ChecksCommand.Create(serviceProvider),
             CreateCommand.Create(serviceProvider),
+            EditCommand.Create(serviceProvider),
             ListCommand.Create(serviceProvider),
             ReplyCommand.Create(serviceProvider),
             ResolveCommand.Create(serviceProvider),
