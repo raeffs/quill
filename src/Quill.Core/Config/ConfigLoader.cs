@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Quill.Core.Models;
 
@@ -33,12 +34,12 @@ public static class ConfigLoader
         }
         catch (JsonException ex)
         {
-            throw new UsageException($"Failed to parse .quill.json: {ex.Message}", ex);
+            throw new UsageException($"Failed to parse {filePath}: {ParseFailure(ex)}", ex);
         }
 
         if (config is null)
         {
-            throw new UsageException("Failed to parse .quill.json");
+            throw new UsageException($"Failed to parse {filePath}: the JSON is not valid.");
         }
 
         if (string.IsNullOrWhiteSpace(config.ServerUrl))
@@ -51,7 +52,7 @@ public static class ConfigLoader
             throw new UsageException("serverUrl must use HTTPS.");
         }
 
-        if (!Uri.IsWellFormedUriString(config.ServerUrl, UriKind.Absolute))
+        if (!Uri.TryCreate(config.ServerUrl, UriKind.Absolute, out _))
         {
             throw new UsageException($"serverUrl is not a valid URL: {config.ServerUrl}");
         }
@@ -72,6 +73,19 @@ public static class ConfigLoader
         }
 
         return config;
+    }
+
+    private static string ParseFailure(JsonException ex)
+    {
+        if (ex.LineNumber is not { } line || ex.BytePositionInLine is not { } position)
+        {
+            return "the JSON is not valid.";
+        }
+
+        var path = string.IsNullOrEmpty(ex.Path) || string.Equals(ex.Path, "$", StringComparison.Ordinal)
+            ? string.Empty
+            : $" ({ex.Path})";
+        return string.Create(CultureInfo.InvariantCulture, $"the JSON is not valid at line {line + 1}, column {position + 1}{path}.");
     }
 
     private static string? ResolveConfigFile(params string[] directories)

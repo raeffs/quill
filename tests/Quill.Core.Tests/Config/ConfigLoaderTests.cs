@@ -290,7 +290,7 @@ public class ConfigLoaderTests
             var act = () => ConfigLoader.Load(tempDir);
 
             var ex = Should.Throw<UsageException>(act);
-            ex.Message.ShouldStartWith("Failed to parse .quill.json: ");
+            ex.Message.ShouldBe($"Failed to parse {Path.Combine(tempDir, ".quill.json")}: the JSON is not valid at line 1, column 16 ($.serverUrl).");
             ex.InnerException.ShouldBeOfType<JsonException>();
         }
         finally
@@ -320,8 +320,88 @@ public class ConfigLoaderTests
             var act = () => ConfigLoader.Load(tempDir);
 
             var ex = Should.Throw<UsageException>(act);
-            ex.Message.ShouldStartWith("Failed to parse .quill.json: ");
+            ex.Message.ShouldStartWith($"Failed to parse {Path.Combine(tempDir, ".quill.json")}: the JSON is not valid at line ");
+            ex.Message.ShouldEndWith("($.allowedStates).");
+            ex.Message.ShouldNotContain("System.");
             ex.InnerException.ShouldBeOfType<JsonException>();
+        }
+        finally
+        {
+            Directory.Delete(tempDir, true);
+        }
+    }
+
+    [Fact]
+    public void Load_FileHoldsNull_ThrowsUsageExceptionThatNamesThePath()
+    {
+        var tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        try
+        {
+            Directory.CreateDirectory(tempDir);
+            var path = Path.Combine(tempDir, ".quill.json");
+            File.WriteAllText(path, "null");
+
+            Should.Throw<UsageException>(() => ConfigLoader.Load(tempDir))
+                .Message.ShouldBe($"Failed to parse {path}: the JSON is not valid.");
+        }
+        finally
+        {
+            Directory.Delete(tempDir, true);
+        }
+    }
+
+    [Theory]
+    [InlineData("https://ado.contoso.example/my tfs")]
+    [InlineData("https://ado.contoso.example/tfs/{team}")]
+    public void Load_UrlWithSpaceOrBracesInThePath_Loads(string serverUrl)
+    {
+        var json = $$"""
+        {
+          "serverUrl": "{{serverUrl}}",
+          "collection": "DefaultCollection",
+          "project": "MyProject",
+          "allowedStates": ["Active"]
+        }
+        """;
+
+        var tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        try
+        {
+            Directory.CreateDirectory(tempDir);
+            File.WriteAllText(Path.Combine(tempDir, ".quill.json"), json);
+
+            ConfigLoader.Load(tempDir).ServerUrl.ShouldBe(serverUrl);
+        }
+        finally
+        {
+            Directory.Delete(tempDir, true);
+        }
+    }
+
+    [Fact]
+    public void Load_FileCannotBeRead_NamesThePath()
+    {
+        var json = """
+        {
+          "serverUrl": "https://myserver.com/tfs",
+          "collection": "DefaultCollection",
+          "project": "MyProject",
+          "allowedStates": ["Active"]
+        }
+        """;
+
+        var tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        try
+        {
+            Directory.CreateDirectory(tempDir);
+            var path = Path.Combine(tempDir, ".quill.json");
+            File.WriteAllText(path, json);
+
+            using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                Should.Throw<UsageException>(() => ConfigLoader.Load(tempDir))
+                    .Message.ShouldStartWith($"Cannot read {path}: ");
+            }
         }
         finally
         {
