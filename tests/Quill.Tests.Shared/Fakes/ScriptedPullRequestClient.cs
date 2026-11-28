@@ -24,6 +24,8 @@ public sealed class ScriptedPullRequestClient : IAzureDevOpsPullRequestClient
 
     public Func<PullRequestCreateRequest, PullRequest> Create { get; set; } = Unscripted<PullRequestCreateRequest, PullRequest>();
 
+    public Func<int, string, PullRequestEdit, PullRequest> Edit { get; set; } = Unscripted<int, string, PullRequestEdit, PullRequest>();
+
     public Func<int, string, int, string, PullRequestComment> Reply { get; set; } = Unscripted<int, string, int, string, PullRequestComment>();
 
     public Func<int, string, int, string, PullRequestThreadStatusChange> SetThreadStatus { get; set; } = Unscripted<int, string, int, string, PullRequestThreadStatusChange>();
@@ -49,6 +51,9 @@ public sealed class ScriptedPullRequestClient : IAzureDevOpsPullRequestClient
     public Task<PullRequest> CreateAsync(PullRequestCreateRequest request, CancellationToken cancellationToken = default)
         => Record("Create", () => Create(request));
 
+    public Task<PullRequest> EditAsync(int prId, string repo, PullRequestEdit edit, CancellationToken cancellationToken = default)
+        => Record($"Edit({Format(prId)},{repo})", () => Edit(prId, repo, edit));
+
     public Task<PullRequestComment> ReplyAsync(int prId, string repo, int threadId, string content, CancellationToken cancellationToken = default)
         => Record($"Reply({Format(prId)},{repo},{Format(threadId)})", () => Reply(prId, repo, threadId, content));
 
@@ -60,6 +65,8 @@ public sealed class ScriptedPullRequestClient : IAzureDevOpsPullRequestClient
     private static Func<T, TResult> Unscripted<T, TResult>() => _ => throw new NotSupportedException();
 
     private static Func<T1, T2, TResult> Unscripted<T1, T2, TResult>() => (_, _) => throw new NotSupportedException();
+
+    private static Func<T1, T2, T3, TResult> Unscripted<T1, T2, T3, TResult>() => (_, _, _) => throw new NotSupportedException();
 
     private static Func<T1, T2, T3, T4, TResult> Unscripted<T1, T2, T3, T4, TResult>() => (_, _, _, _) => throw new NotSupportedException();
 

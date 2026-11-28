@@ -287,6 +287,31 @@ public class AzureDevOpsPullRequestClient(AzureDevOpsServer server) : IAzureDevO
         return MapToPullRequest(dto);
     }
 
+    public async Task<PullRequest> EditAsync(
+        int prId,
+        string repo,
+        PullRequestEdit edit,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(prId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(repo);
+        ArgumentNullException.ThrowIfNull(edit);
+
+        if (edit.Title is null && edit.Description is null)
+        {
+            throw new ArgumentException("An edit must name the title, the description or both.", nameof(edit));
+        }
+
+        var request = ServerRequest.Patch(
+            ServerScope.Project,
+            PullRequestRoot(prId, repo),
+            new EditPullRequestBody { Title = edit.Title, Description = edit.Description },
+            AzureDevOpsJsonContext.Default.EditPullRequestBody);
+        var dto = await server.ReadAsync(request, AzureDevOpsJsonContext.Default.PullRequestItemResponse, cancellationToken);
+
+        return MapToPullRequest(dto);
+    }
+
     public async Task<PullRequestComment> ReplyAsync(
         int prId,
         string repo,

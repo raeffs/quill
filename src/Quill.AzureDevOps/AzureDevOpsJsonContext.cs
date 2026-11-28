@@ -19,6 +19,7 @@ namespace Quill.AzureDevOps;
 [JsonSerializable(typeof(PullRequestWorkItemRefsResponse))]
 [JsonSerializable(typeof(PullRequestIterationsResponse))]
 [JsonSerializable(typeof(CreatePullRequestBody))]
+[JsonSerializable(typeof(EditPullRequestBody))]
 [JsonSerializable(typeof(CreateThreadCommentBody))]
 [JsonSerializable(typeof(PullRequestThreadCommentResponse))]
 [JsonSerializable(typeof(UpdateThreadStatusBody))]
