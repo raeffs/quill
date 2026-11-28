@@ -12,6 +12,7 @@ internal static class PrCommand
             CreateCommand.Create(serviceProvider),
             ListCommand.Create(serviceProvider),
             ReplyCommand.Create(serviceProvider),
+            ResolveCommand.Create(serviceProvider),
             RevisionsCommand.Create(serviceProvider),
             ThreadsCommand.Create(serviceProvider),
             ViewCommand.Create(serviceProvider),
