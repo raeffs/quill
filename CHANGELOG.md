@@ -2,12 +2,14 @@
 
 ## [Unreleased]
 
+## [3.1.0]
+
 ### Added
 
 - `quill pr edit`: Changes the title or the description of a pull request.
 - `quill pr reply`: Adds a reply to a review thread.
 - `quill pr resolve`: Sets the status of a review thread.
-- `quill pr vote`: Casts or resets the vote of the authenticated user on a pull request.
+- `quill pr vote`: Casts or resets the vote on a pull request.
 
 ## [3.0.0]
 
